@@ -11,6 +11,7 @@ import { siteConfig } from '../config/siteConfig';
 import ItemModal from '../components/ItemModal';
 import Modal from '../components/Modal';
 import { BurgerIcon } from '../components/icons';
+import PromoBanner from '../components/PromoBanner';
 import { InstagramIcon, FacebookIcon, TiktokIcon } from '../components/SocialIcons';
 import './Home.css';
 import { thumbSrc, mediumSrc, cardSrc, loadFirst, onThumbError } from '../utils/imageVariants';
@@ -122,7 +123,7 @@ export default function Home() {
   const [reviewCTAOpen, setReviewCTAOpen] = useState(false);
 
   // ---- Craving rail: real items, matched by name ----
-  const cravingNames = ['Jucy Bae', 'Monsta Fries', 'Kawan Monsta', 'CZ Chix Burger'];
+  const cravingNames = ['Jucy Bae', 'Monsta Fries', 'Kawan Monsta', 'CZ Chix Burger', 'MONSTA Platter'];
   const cravingItems = cravingNames
     .map(n => findByName(menu, n))
     .filter(Boolean);
@@ -145,7 +146,7 @@ export default function Home() {
   ), null);
 
   const kawanMonsta = findByName(menu, 'Kawan Monsta');
-  const kawanPerHead = kawanMonsta ? kawanMonsta.price / 4 : null;
+  const kawanPerHead = kawanMonsta ? kawanMonsta.price / 3 : null; // feeds 2-3: the best-case (3 people) per-head price
 
   // ---- Arcade / loyalty vault -- real prize + real points ----
   const userPoints = points || 0;
@@ -262,7 +263,8 @@ export default function Home() {
                 <img src={cardSrc(item.image)} onError={onThumbError(item.image)} alt="" className="c-craving-img" loading="lazy" decoding="async" />
                 <div className="c-craving-scrim" />
                 {i === 0 && <span className="c-craving-badge"><Star size={12} fill="currentColor" /> BEST SELLER</span>}
-                {/^kawan monsta$/i.test(item.name) && <span className="c-craving-badge"><Users size={12} /> FEEDS 3–4</span>}
+                {/^kawan monsta$/i.test(item.name) && <span className="c-craving-badge"><Users size={12} /> FEEDS 2–3</span>}
+                {/^monsta platter$/i.test(item.name) && <span className="c-craving-badge"><Users size={12} /> SHARE THE LOT</span>}
                 <div className="c-craving-info">
                   <h3>{item.name.toUpperCase()}</h3>
                   <span className="c-craving-price">RM {money(isPromoActive(item) ? item.promo_price : item.price)}</span>
@@ -305,7 +307,7 @@ export default function Home() {
             <h3>KAWAN MONSTA</h3>
             {kawanMonsta ? (
               <>
-                <p className="c-deal-line">Feeds 3–4 · RM {money(kawanPerHead)}/head</p>
+                <p className="c-deal-line">Feeds 2–3 · from RM {money(kawanPerHead)}/head</p>
                 <p className="c-deal-big">RM {money(kawanMonsta.price)}</p>
                 <span className="c-best-value">BEST VALUE</span>
               </>
@@ -317,7 +319,7 @@ export default function Home() {
       {/* ================= PORTION EDITORIAL ================= */}
       <section className="c-section c-portion">
         <div className="c-portion-img" style={{ backgroundImage: "url('/images/monsta_fries.webp')" }}>
-          <span className="c-portion-badge">150g<small>OF FRIES PER PORTION · +RM 4.50 FOR BEEF STRIPS</small></span>
+          <span className="c-portion-badge">+RM 4.50<small>FOR BEEF STRIPS</small></span>
         </div>
         <div className="c-portion-copy">
           <h2>THE REVIEWS ALL<br />SAY THE SAME THING</h2>
@@ -354,7 +356,7 @@ export default function Home() {
           <p className="c-arcade-body">
             Earn Monsta Coins when you collect your order and spend them on free treats
             {firstPrize ? ` — ${firstPrize.name} from ${firstPrize.points_cost.toLocaleString()} coins.` : '.'}
-            {' '}Play the games to build your Burger XP, hit the weekly goal for bonus Monsta Coins, and compete for the monthly prizes.
+            {' '}Play the games to build your Burger XP, earn weekly Monsta Coins, and compete for the monthly prizes.
           </p>
           <div className="c-arcade-games">
             <Link to="/arcade" className="c-game-thumb">
@@ -372,6 +374,7 @@ export default function Home() {
           </div>
           <Link to="/arcade" className="btn c-arcade-cta">PLAY NOW</Link>
         </div>
+        {user ? (
         <div className="c-vault-card">
           <p className="c-vault-label">YOUR VAULT</p>
           <p className="c-vault-points">{userPoints.toLocaleString()} Coins</p>
@@ -389,7 +392,33 @@ export default function Home() {
             </>
           )}
         </div>
+        ) : (
+          <div className="c-vault-card c-vault-card--guest">
+            <p className="c-vault-label">THE VAULT</p>
+            <p className="c-vault-points">FREE FOOD, UNLOCKED BY COINS</p>
+            <p className="c-vault-sub">
+              Earn Monsta Coins on every order you collect.
+              {firstPrize ? ` ${firstPrize.name} costs ${firstPrize.points_cost.toLocaleString()} coins.` : ''}
+            </p>
+          </div>
+        )}
       </section>
+
+      {/* ================= JOIN (guests only) ================= */}
+      {!user && (
+        <section className="c-section c-join" aria-label="Join the Monsta Gang">
+          <PromoBanner
+            variant="coins"
+            kicker="MONSTA GANG"
+            title="JOIN THE MONSTA GANG"
+            text="Free to join. Earn Monsta Coins on every order you collect, play the arcade, and climb the burger ranks to free food."
+            to="/signup"
+            state={{ from: '/' }}
+            cta="JOIN FREE"
+            secondary={{ to: '/login', label: 'I already have an account' }}
+          />
+        </section>
+      )}
 
       {/* ================= TYPOGRAPHIC MENU ================= */}
       <section className="c-section c-typemenu">
