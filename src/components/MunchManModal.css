@@ -177,9 +177,7 @@
 .mm-dpad {
   width: 100%;
   display: flex;
-  justify-content: flex-start;
-  padding-left: 18px;
-  box-sizing: border-box;
+  justify-content: center;
   margin-top: 14px;
 }
 
