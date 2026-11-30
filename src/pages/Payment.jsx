@@ -5,7 +5,7 @@ import { useStore } from '../contexts/StoreContext';
 import { useAuth } from '../contexts/AuthContext';
 import { formatTime12Hour, generateOperatingTimeSlots } from '../utils/timeUtils';
 import { supabase } from '../config/supabase';
-import { CreditCard, QrCode, Building2, CheckCircle2, Loader2, Clock, AlertTriangle, Zap, Tag } from 'lucide-react';
+import { Banknote, QrCode, CheckCircle2, Loader2, Clock, AlertTriangle, Zap, Tag } from 'lucide-react';
 import CheckoutRewards from '../components/CheckoutRewards';
 import OrderLineChoices from '../components/OrderLineChoices';
 import { rewardBlockReason } from '../utils/rewardRules';
@@ -23,7 +23,6 @@ export default function Payment() {
   const [method, setMethod] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [bank, setBank] = useState('');
   // Synchronous (not React state) double-submit guard -- see handlePayment.
   const isPlacingOrderRef = useRef(false);
 
@@ -114,7 +113,6 @@ export default function Payment() {
     // call, so a genuine double-fire here means a real duplicate order.
     if (isPlacingOrderRef.current) return;
     if (!method) return alert('Please select a payment method.');
-    if (method === 'FPX' && !bank) return alert('Please select a bank.');
 
     if (shopSettings?.status === 'PAUSED') {
       return alert('MunchiesKK is closed right now. Schedule your order for later, or check back during our opening hours.');
@@ -142,7 +140,7 @@ export default function Payment() {
           return;
         }
 
-        let paymentDetail = method === 'FPX' ? `FPX (${bank})` : method;
+        let paymentDetail = method;
         if (orderMode === 'SCHEDULED') {
           paymentDetail += ` [Scheduled for ${scheduledDisplayTime}]`;
         }
@@ -193,7 +191,7 @@ export default function Payment() {
     return (
       <div className="container payment-page success-view">
         <CheckCircle2 size={64} className="text-success" />
-        <h2>Payment Successful!</h2>
+        <h2>Order Placed!</h2>
         <p className="text-muted">Routing you to the kitchen tracker...</p>
       </div>
     );
@@ -279,42 +277,8 @@ export default function Payment() {
 
       <div className="payment-layout">
         <div className="payment-methods">
-          <h2>Select Payment Method</h2>
-
-          <div
-            className={`method-card ${method === 'TNG' ? 'selected' : ''}`}
-            onClick={() => setMethod('TNG')}
-          >
-            <CreditCard size={24} />
-            <div className="method-info">
-              <h3>Touch 'n Go eWallet</h3>
-              <p>Pay instantly with your TNG app.</p>
-            </div>
-          </div>
-
-          <div
-            className={`method-card ${method === 'FPX' ? 'selected' : ''}`}
-            onClick={() => setMethod('FPX')}
-          >
-            <Building2 size={24} />
-            <div className="method-info">
-              <h3>FPX Online Banking</h3>
-              <p>Secure transfer from Malaysian banks.</p>
-            </div>
-          </div>
-
-          {method === 'FPX' && (
-            <div className="fpx-dropdown">
-              <select className="price-input w-full" value={bank} onChange={e => setBank(e.target.value)}>
-                <option value="">-- Select Bank --</option>
-                <option value="Maybank2U">Maybank2U</option>
-                <option value="CIMB Clicks">CIMB Clicks</option>
-                <option value="Public Bank">Public Bank</option>
-                <option value="RHB Now">RHB Now</option>
-                <option value="AmBank">AmBank</option>
-              </select>
-            </div>
-          )}
+          <h2>How will you pay?</h2>
+          <p className="payment-note">You pay at the counter when you collect your order. Nothing is charged online.</p>
 
           <div
             className={`method-card ${method === 'QR' ? 'selected' : ''}`}
@@ -322,19 +286,21 @@ export default function Payment() {
           >
             <QrCode size={24} />
             <div className="method-info">
-              <h3>DuitNow QR</h3>
-              <p>Scan to pay with any supported app.</p>
+              <h3>DuitNow QR at the counter</h3>
+              <p>Scan our QR code when you collect. Any banking or e-wallet app works.</p>
             </div>
           </div>
 
-          {method === 'QR' && (
-            <div className="qr-display">
-              <div className="qr-placeholder">
-                <QrCode size={100} className="text-muted" />
-                <p>Scan this code to pay RM {(finalTotal / 100).toFixed(2)}</p>
-              </div>
+          <div
+            className={`method-card ${method === 'Cash' ? 'selected' : ''}`}
+            onClick={() => setMethod('Cash')}
+          >
+            <Banknote size={24} />
+            <div className="method-info">
+              <h3>Cash at the counter</h3>
+              <p>Pay with cash when you collect your order.</p>
             </div>
-          )}
+          </div>
         </div>
 
         <div className="payment-summary">
@@ -523,7 +489,7 @@ export default function Payment() {
           )}
 
           <div className="summary-total" style={{ borderTop: '1px solid var(--line)', paddingTop: '12px', marginTop: '4px' }}>
-            <span>Total to Pay</span>
+            <span>Total at the counter</span>
             <span className="text-primary">RM {((finalTotal + rewardSwapCents) / 100).toFixed(2)}</span>
           </div>
 
@@ -544,7 +510,7 @@ export default function Payment() {
             ) : orderMode === 'SCHEDULED' ? (
               `Confirm Scheduled Pre-Order (RM ${((finalTotal + rewardSwapCents) / 100).toFixed(2)})`
             ) : (
-              `Pay RM ${((finalTotal + rewardSwapCents) / 100).toFixed(2)}`
+              `Place Order (RM ${((finalTotal + rewardSwapCents) / 100).toFixed(2)})`
             )}
           </button>
         </div>

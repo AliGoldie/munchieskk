@@ -16,8 +16,8 @@ Tick as you go. If a **STOP** item fails, do not open.
 
 ## B. Test orders (friends and family, each one a real order)
 Ask each tester to try one different thing, and tell you how it felt.
-- [ ] Plain burger, pay by FPX.
-- [ ] Pay by Touch 'n Go and by DuitNow QR.
+- [ ] Plain burger, pay cash at the counter.
+- [ ] Pay by DuitNow QR at the counter (staff show the shop QR).
 - [ ] A meat swap (chicken +RM1, lamb +RM2): does the price shown match what they paid?
 - [ ] The Kawan, with and without swaps.
 - [ ] An add-on (extra patty, cheese, egg).

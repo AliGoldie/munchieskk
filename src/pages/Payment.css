@@ -127,34 +127,9 @@
   color: var(--text-muted);
 }
 
-.fpx-dropdown {
-  margin-top: -0.5rem;
-  margin-bottom: var(--space-4);
-  padding: 0 var(--space-4);
-}
 
-.fpx-dropdown select {
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--line-control);
-  border-radius: var(--r-card);
-  padding: 10px 12px;
-}
 
-.qr-display {
-  display: flex;
-  justify-content: center;
-  margin-bottom: var(--space-4);
-}
 
-.qr-placeholder {
-  background: var(--surface-raised);
-  padding: var(--space-6);
-  border-radius: var(--r-card);
-  text-align: center;
-  border: 1px dashed var(--line-control);
-  color: var(--text-2);
-}
 
 .payment-summary {
   background-color: var(--surface-raised);
@@ -230,3 +205,5 @@
 .success-view .text-success {
   color: var(--go);
 }
+
+.payment-note { margin: -4px 0 14px; font-size: .85rem; color: var(--text-2); }
