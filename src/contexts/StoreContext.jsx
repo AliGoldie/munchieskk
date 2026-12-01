@@ -1667,6 +1667,36 @@ const clearManualOverride = async (id) => {
     return { success: true, ...data };
   };
 
+  // Correct a GrabFood entry in one step: the old entry is undone (stock back) and the corrected one is
+  // logged under the same Grab number, all inside one database call. If it is refused, nothing changes.
+  const editGrabfoodEntry = async (orderId, entryDate, items, netTotalCents, addonItems = [], grabOrderRef = null) => {
+    const { data, error } = await supabase.rpc('edit_grabfood_entry', {
+      p_order_id: orderId,
+      p_entry_date: entryDate,
+      p_items: items,
+      p_net_total_cents: netTotalCents,
+      p_addon_items: addonItems,
+      p_grab_order_ref: grabOrderRef
+    });
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    // The old entry is now voided (the new one arrives through the normal live update).
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: 'CANCELLED', cancel_reason: 'GrabFood entry corrected', cancel_note: 'Edited: replaced by a corrected entry' } : o));
+    // Refresh local stock levels for whatever this deducted -- same
+    // approach fulfillRedemption already uses after its own RPC call.
+    // Addons stock changes don't reach other clients via realtime (that
+    // channel only handles INSERT/DELETE, not UPDATE), so this refetch is
+    // the only way this session's own addons list picks up the deduction.
+    const { data: freshMenu } = await supabase.from('menu_items').select('*');
+    if (freshMenu) setMenu(freshMenu.map(item => ({ ...item, inStock: item.in_stock, price: item.price })));
+    {
+      const { data: freshAddons } = await supabase.from('addons').select('*').order('sort_order', { ascending: true, nullsFirst: false }).order('created_at', { ascending: true });
+      if (freshAddons) setAddons(freshAddons);
+    }
+    return { success: true, ...data };
+  };
+
   // Undo a mistaken GrabFood entry: reverses both item and add-on stock
   // (add-on reversal reads addon_deduction_log server-side, which is why
   // that log is written in the first place) and voids the order. Mirrors
@@ -1973,7 +2003,7 @@ const clearManualOverride = async (id) => {
       addToCart, removeFromCart, updateQuantity, clearCart, updateCartItemAddons,
       placeOrder, claimShareBonus, fetchSingleOrder,
       loyaltyPrizes, rankPerkPrizes, redemptions, redeemPrize, applyOrderReward, applyRewardSwaps, swapSlots, meatLadder, fetchAdminRedemptions, fulfillRedemption,
-      addLoyaltyPrize, updateLoyaltyPrize, deleteLoyaltyPrize, logGrabfoodDailyEntry, undoGrabfoodEntry,
+      addLoyaltyPrize, updateLoyaltyPrize, deleteLoyaltyPrize, logGrabfoodDailyEntry, editGrabfoodEntry, undoGrabfoodEntry,
       ingredients, fetchIngredients, addIngredient, updateIngredientStock, updateIngredientCost,
       updateIngredientName, updateIngredientUnit,
       updateIngredientLowStockThreshold, deleteIngredient, fetchIngredientHistory,

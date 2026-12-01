@@ -144,7 +144,7 @@ export default function Cart() {
 
           <div className="checkout-instructions">
             <h4>Ready to checkout?</h4>
-            <p>Proceed to payment to select your preferred method (TNG, FPX, or QR) and complete your order.</p>
+            <p>Continue to choose how you will pay at the counter (DuitNow QR or cash) and place your order.</p>
           </div>
 
           <button 

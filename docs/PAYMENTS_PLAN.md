@@ -2,6 +2,9 @@
 
 Updated 11 Nov 2026. No keys or secrets ever go in this repo; gateway keys live in Supabase secrets only.
 
+## Until then (from 30 Nov 2026)
+Checkout shows two honest options: DuitNow QR at the counter, or cash at the counter. Orders are stored with payment method `QR` or `Cash` and are paid when the customer collects. The fake online options were removed.
+
 ## Goal
 Customers pay in the app (FPX online banking incl. Maybank, DuitNow QR, Touch 'n Go eWallet; Alipay later for tourists). The order only counts once the gateway confirms the exact amount.
 
