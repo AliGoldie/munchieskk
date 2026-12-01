@@ -12,8 +12,9 @@ import CategoryIcon, { CATEGORY_ICONS } from '../components/CategoryIcon';
 import PhotoOptimizer from '../components/PhotoOptimizer';
 import AdminCatering from '../components/AdminCatering';
 import AdminShareProofs from '../components/AdminShareProofs';
-import GrabTickPicker from '../components/GrabTickPicker';
+import GrabOrderBuilder from '../components/GrabOrderBuilder';
 import { normalizeGrabRef } from '../utils/grabRef';
+import { buildGrabPayload, costPreview, cloneLines, linesFromEntry, describeEntryItems } from '../utils/grabOrder';
 import AdminFadingPoints from '../components/AdminFadingPoints';
 import { whatsAppLink } from '../utils/whatsapp';
 import { earliestPriceChangeDate, fmtMYDate } from '../utils/rewardSchedule';
@@ -244,7 +245,7 @@ export default function Admin() {
     orders, updateOrderState, acceptOrder, customers, cancelOrder,
     addons, itemAddons, addAddon, deleteAddon, moveAddon, updateAddon, toggleItemAddon, uploadImage, updateAddonPrice, updateAddonStock, setAddonStockQuantity, updateAddonLowStockThreshold,
     loyaltyPrizes, redemptions, fetchAdminRedemptions, fulfillRedemption, addLoyaltyPrize, updateLoyaltyPrize, deleteLoyaltyPrize,
-    logGrabfoodDailyEntry, undoGrabfoodEntry,
+    logGrabfoodDailyEntry, editGrabfoodEntry, undoGrabfoodEntry,
     ingredients, fetchIngredients, addIngredient, updateIngredientStock, updateIngredientCost,
     updateIngredientName, updateIngredientUnit,
     updateIngredientLowStockThreshold, deleteIngredient, fetchIngredientHistory,
@@ -882,8 +883,9 @@ export default function Admin() {
   // settled payout) and this logs one channel='Grab' order plus a real
   // stock deduction per item, via log_grabfood_daily_entry(). ───────────
   const [grabEntryDate, setGrabEntryDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [grabQty, setGrabQty] = useState({}); // { 'item:<id>' | 'addon:<id>': count }
-  const [grabLastQty, setGrabLastQty] = useState(null);
+  const [grabLines, setGrabLines] = useState([]); // burger lines, each with its own add-ons (utils/grabOrder.js)
+  const [grabLastLines, setGrabLastLines] = useState(null);
+  const [grabEditing, setGrabEditing] = useState(null); // { orderId, ref } while correcting an entry
   const grabRefInputRef = useRef(null);
   const [grabOrderRef, setGrabOrderRef] = useState('');
   const [grabNetTotalRm, setGrabNetTotalRm] = useState('');
@@ -945,18 +947,22 @@ export default function Admin() {
     .slice(0, 30);
   const grabListRows = grabSearchResults !== null ? grabSearchResults : grabfoodOrders;
 
-  // Tick buttons (components/GrabTickPicker): tap to add one, minus to take one away.
-  const changeGrabQty = (key, delta) => setGrabQty(prev => {
-    const n = Math.max(0, (prev[key] || 0) + delta);
-    const next = { ...prev };
-    if (n === 0) delete next[key]; else next[key] = n;
-    return next;
-  });
-  const grabSummary = Object.entries(grabQty).map(([key, n]) => {
-    const [kind, id] = key.split(':');
-    const name = (kind === 'item' ? menu.find(m => m.id === id)?.name : addons.find(a => a.id === id)?.name) || id;
-    return `${n}× ${name}`;
-  });
+  const grabNetCents = Math.round(parseFloat(grabNetTotalRm || '0') * 100) || 0;
+  const grabCost = costPreview(grabLines, menu, addons, grabNetCents);
+
+  // Load a logged entry back into the form to correct it. Saving replaces the old entry.
+  const startEditGrabEntry = (o) => {
+    setGrabEditing({ orderId: o.id, ref: o.notes || o.id });
+    setGrabOrderRef(String(o.notes || '').replace(/^GF-/i, ''));
+    setGrabEntryDate(new Date(new Date(o.created_at).getTime() + 8 * 3600e3).toISOString().slice(0, 10));
+    setGrabNetTotalRm(((o.total || 0) / 100).toFixed(2));
+    setGrabLines(linesFromEntry(o, menu));
+    setGrabResult(null);
+    setTimeout(() => { grabRefInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); grabRefInputRef.current?.focus(); }, 0);
+  };
+  const cancelEditGrabEntry = () => {
+    setGrabEditing(null); setGrabLines([]); setGrabNetTotalRm(''); setGrabOrderRef('');
+  };
 
   const handleSubmitGrabEntry = async () => {
     const grabRef = normalizeGrabRef(grabOrderRef);
@@ -969,29 +975,17 @@ export default function Admin() {
       alert('Enter the net payout amount from Grab\'s settlement report.');
       return;
     }
-    const items = [];
-    const addonItems = [];
-    Object.entries(grabQty).forEach(([key, count]) => {
-      const qty = Number(count);
-      if (qty <= 0) return;
-      const [kind, id] = key.split(':');
-      if (kind === 'item') {
-        const menuItem = menu.find(m => m.id === id);
-        items.push({ id, name: menuItem?.name || id, quantity: qty });
-      } else if (kind === 'addon') {
-        const addon = addons.find(a => a.id === id);
-        addonItems.push({ id, name: addon?.name || id, quantity: qty });
-      }
-    });
-
-    if (items.length === 0 && addonItems.length === 0) {
+    const { items, addonItems } = buildGrabPayload(grabLines, menu, addons);
+    if (items.length === 0) {
       alert('Add at least one item or add-on that was sold in this order.');
       return;
     }
 
     setGrabSubmitting(true);
     setGrabResult(null);
-    const res = await logGrabfoodDailyEntry(grabEntryDate, items, netTotalCents, addonItems, grabRef);
+    const res = grabEditing
+      ? await editGrabfoodEntry(grabEditing.orderId, grabEntryDate, items, netTotalCents, addonItems, grabRef)
+      : await logGrabfoodDailyEntry(grabEntryDate, items, netTotalCents, addonItems, grabRef);
     setGrabSubmitting(false);
 
     if (!res.success) {
@@ -999,8 +993,9 @@ export default function Admin() {
       return;
     }
     setGrabResult({ ...res, grab_ref: grabRef });
-    setGrabLastQty(grabQty);
-    setGrabQty({});
+    setGrabLastLines(grabLines);
+    setGrabLines([]);
+    setGrabEditing(null);
     setGrabNetTotalRm('');
     setGrabOrderRef('');
     setTimeout(() => grabRefInputRef.current?.focus(), 0);
@@ -6101,14 +6096,27 @@ export default function Admin() {
                   </label>
                 </div>
 
-                <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 8 }}>Tick what was sold in this order</div>
-                  <GrabTickPicker menu={menu} addons={addons} qty={grabQty} onChange={changeGrabQty} />
-                  <div style={{ display: 'flex', gap: 8, margin: '10px 0 0', flexWrap: 'wrap' }}>
-                    <button type="button" className="btn btn-sm btn-outline" disabled={!grabLastQty} onClick={() => setGrabQty(grabLastQty || {})}>Same as last order</button>
-                    <button type="button" className="btn btn-sm btn-outline" disabled={grabSummary.length === 0} onClick={() => setGrabQty({})}>Clear ticks</button>
+                {grabEditing && (
+                  <div className="gl-edit-banner" role="status">
+                    <span><strong>Editing {grabEditing.ref}.</strong> Saving replaces the old entry: its stock is put back and the corrected stock is taken again.</span>
+                    <button type="button" className="btn btn-sm btn-outline" onClick={cancelEditGrabEntry}>Cancel edit</button>
                   </div>
-                  {grabSummary.length > 0 && <div className="gt-summary" style={{ marginTop: 10 }}>This order: {grabSummary.join(', ')}</div>}
+                )}
+                <div>
+                  <GrabOrderBuilder menu={menu} addons={addons} itemAddons={itemAddons} lines={grabLines} onChange={(fn) => setGrabLines(fn)} />
+                  <div style={{ display: 'flex', gap: 8, margin: '10px 0 0', flexWrap: 'wrap' }}>
+                    <button type="button" className="btn btn-sm btn-outline" disabled={!grabLastLines || grabLastLines.length === 0} onClick={() => setGrabLines(cloneLines(grabLastLines || []))}>Same as last order</button>
+                    <button type="button" className="btn btn-sm btn-outline" disabled={grabLines.length === 0} onClick={() => setGrabLines([])}>Clear all</button>
+                  </div>
+                  {grabLines.length > 0 && (
+                    <div className="gl-cost" data-testid="grab-cost">
+                      <strong>Rough cost RM {(grabCost.costCents / 100).toFixed(2)}</strong>
+                      {grabNetCents > 0 && grabCost.marginCents != null && (
+                        <> · Net payout RM {(grabNetCents / 100).toFixed(2)} · <strong>Margin about RM {(grabCost.marginCents / 100).toFixed(2)} ({grabCost.marginPct.toFixed(0)}%)</strong></>
+                      )}
+                      {grabCost.estimatedFor.length > 0 && <small>No cost price set yet for: {grabCost.estimatedFor.join(', ')} (estimated at 40% of price).</small>}
+                    </div>
+                  )}
                 </div>
 
                 <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>
@@ -6133,7 +6141,7 @@ export default function Admin() {
                   disabled={grabSubmitting}
                   style={{ alignSelf: 'flex-start' }}
                 >
-                  {grabSubmitting ? 'Logging...' : 'Log GrabFood Entry'}
+                  {grabSubmitting ? 'Saving...' : grabEditing ? 'Save changes' : 'Log GrabFood Entry'}
                 </button>
 
                 {grabResult && (
@@ -6193,16 +6201,17 @@ export default function Admin() {
                       </td>
                       <td>{formatStoreDate(o.created_at)}</td>
                       <td style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                        {(o.items || []).map(i => `${i.name} x${i.quantity}`).join(', ') || '—'}
+                        {describeEntryItems(o.items) || '—'}
                       </td>
                       <td>RM {((o.total || 0) / 100).toFixed(2)}</td>
                       <td>
                         {o.status === 'CANCELLED' ? (
                           <span className="text-muted" style={{ fontSize: '0.8rem' }}>Voided</span>
                         ) : (
-                          <button type="button" className="btn btn-sm btn-outline" onClick={() => handleUndoGrabEntry(o.id)}>
-                            Undo
-                          </button>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <button type="button" className="btn btn-sm btn-outline" onClick={() => startEditGrabEntry(o)}>Edit</button>
+                            <button type="button" className="btn btn-sm btn-outline" onClick={() => handleUndoGrabEntry(o.id)}>Undo</button>
+                          </div>
                         )}
                       </td>
                       <td style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{o.id}</td>
