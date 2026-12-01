@@ -308,8 +308,12 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
     // bigger one); touching it from the side costs a life like any other hazard.
     const WALKER_FROM_STAGE = 1;
     const WALKER_W = 24;
-    const WALKER_H = 20;
-    const WALKER_EXTRA_SPEED = 35;
+    const WALKER_H = 18;
+    // It moves with the ground (no extra speed), so it arrives exactly when a ground hazard would:
+    // a walker that closes in faster than the scroll lands the runner right in front of it.
+    const WALKER_EXTRA_SPEED = 0;
+    // A landing within this long of touching the walker counts as stepping on it.
+    const STOMP_LAND_GRACE = 0.2;
     const STOMP_BONUS = 10;
     const STOMP_BOUNCE = -400;
     const STOMP_BOUNCE_HELD = -560;
@@ -319,6 +323,9 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
     const SPRING_W = 28;
     const SPRING_H = 9;
     const SPRING_VELOCITY = -760;
+    // While the speed boost runs, jumps are quicker by this factor (gravity x k^2, take-off speed x k), so
+    // a jump covers about the distance the gaps and obstacles were planned for instead of 1.5 times as far.
+    const BOOST_JUMP_SCALE = 1.25;
 
     // Variable-height jump: pressing jumps immediately at full power, and
     // letting go while still rising cuts the jump short. A full hold is the
@@ -350,6 +357,8 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
       nextWalkerAt: 0,
       nextSpringAt: 0,
       flashUntil: 0,
+      physK: 1,
+      lastLandAt: -9,
       gates: [],
       pendingStage: null,
       pendingGate: null,
@@ -674,6 +683,8 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
       state.nextWalkerAt = 12;
       state.nextSpringAt = 15;
       state.flashUntil = 0;
+      state.physK = 1;
+      state.lastLandAt = -9;
       state.gates = [];
       state.pendingStage = null;
       state.pendingGate = null;
@@ -695,7 +706,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
     }
 
     function startJump() {
-      state.player.vy = JUMP_VELOCITY;
+      state.player.vy = JUMP_VELOCITY * state.physK;
       state.player.onGround = false;
       state.jumpedAt = state.elapsed;
       state.player.coyote = 0;
@@ -717,7 +728,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
 
     function releaseJump() {
       state.holding = false;
-      if (!state.player.onGround && !state.jumpCutApplied && state.player.vy < JUMP_CUT_MIN_RISE) {
+      if (!state.player.onGround && !state.jumpCutApplied && state.player.vy < JUMP_CUT_MIN_RISE * state.physK) {
         state.player.vy *= JUMP_CUT;
         state.jumpCutApplied = true;
       }
@@ -888,7 +899,9 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
       ensureTerrain();
 
       const prevBottom = state.player.y + PLAYER_H;
-      state.player.vy += GRAVITY * dt;
+      // physics scale only changes while on the ground, never in mid-air
+      if (state.player.onGround) state.physK = speedBoostActive ? BOOST_JUMP_SCALE : 1;
+      state.player.vy += GRAVITY * state.physK * state.physK * dt;
       const impactVy = state.player.vy;
       state.player.y += state.player.vy * dt;
       const newBottom = state.player.y + PLAYER_H;
@@ -937,6 +950,8 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
           shake.kick(2.5, 0.15);
         }
       }
+      if (landed && !state.player.onGround) state.lastLandAt = state.elapsed;
+      const wasAirborne = !state.player.onGround;
       state.player.onGround = landed;
       if (landed) {
         state.player.coyote = COYOTE_TIME;
@@ -953,7 +968,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
       // With the shield on, lava and water can't hurt: the runner bounces
       // straight back out of the pit.
       if (!landed && invincibleActive && state.player.y + PLAYER_H > HAZARD_Y + 8) {
-        state.player.vy = JUMP_VELOCITY;
+        state.player.vy = JUMP_VELOCITY * state.physK;
         state.player.coyote = 0;
         state.jumpCutApplied = true;
         state.effects.push({ x: PLAYER_X + PLAYER_W / 2, y: HAZARD_Y, ttl: 0.25 });
@@ -1008,7 +1023,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
 
       updateFlyers(dt, moveBy, hitboxX, hitboxY, hitboxW, hitboxH, invincibleActive);
       if (!state.running) return;
-      updateWalkers(dt, moveBy, hitboxX, hitboxY, hitboxW, hitboxH, prevBottom, invincibleActive, speedBoostActive);
+      updateWalkers(dt, moveBy, hitboxX, hitboxY, hitboxW, hitboxH, prevBottom, invincibleActive, speedBoostActive, wasAirborne, impactVy);
       if (!state.running) return;
       updateSprings(moveBy, hitboxX, hitboxW);
       if (speedBoostActive) {
@@ -1053,6 +1068,14 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
         if (overlap(hitboxX, hitboxY, hitboxW, hitboxH, p.x - p.size, p.y - p.size, p.size * 2, p.size * 2)) {
           if (p.type === 'speed') {
             state.speedBoostUntil = state.elapsed + POWERUP_DURATION;
+            // The world speeds up, so anything already on its way (walkers, birds, rolling barrels) would arrive
+            // sooner than planned. Clear those ahead and give a calm moment.
+            const clearFrom = PLAYER_X + 40;
+            state.walkers = state.walkers.filter((w) => w.x < clearFrom);
+            state.flyers = state.flyers.filter((f) => f.x < clearFrom);
+            state.obstacles = state.obstacles.filter((o) => !(o.roll && o.x > clearFrom));
+            state.nextWalkerAt = Math.max(state.nextWalkerAt, state.elapsed + 3);
+            state.nextFlyerAt = Math.max(state.nextFlyerAt, state.elapsed + 3);
             sfxPowerupSpeed();
             vibrate(soundOnRef.current, 20);
           } else if (p.type === 'magnet') {
@@ -1186,7 +1209,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
     function trySpawnWalker(speedBoostActive) {
       if (state.stageIdx < WALKER_FROM_STAGE || state.elapsed < state.nextWalkerAt) return;
       state.nextWalkerAt = state.elapsed + 0.5;
-      if (state.pendingGate || state.flyers.length || state.walkers.length || speedBoostActive) return;
+      if (state.pendingGate || state.flyers.length || state.walkers.length || speedBoostActive || state.elapsed < state.speedBoostUntil + 1.5) return;
       const spawnX = W + 20;
       const tMeet = (spawnX - PLAYER_X) / (state.speed + WALKER_EXTRA_SPEED);
       const room = WALKER_EXTRA_SPEED * tMeet + 30;
@@ -1213,7 +1236,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
       shake.kick(3, 0.15);
     }
 
-    function updateWalkers(dt, moveBy, hx, hy, hw, hh, prevBottom, shielded, speedBoostActive) {
+    function updateWalkers(dt, moveBy, hx, hy, hw, hh, prevBottom, shielded, speedBoostActive, wasAirborne, impactVy) {
       trySpawnWalker(speedBoostActive);
       for (let i = state.walkers.length - 1; i >= 0; i--) {
         const w = state.walkers[i];
@@ -1223,10 +1246,14 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
         if (w.x < w.seg.xStart + 2 || w.x + WALKER_W < -10) { state.walkers.splice(i, 1); continue; }
         const wy = w.seg.y - WALKER_H;
         if (overlap(hx, hy, hw, hh, w.x + 2, wy, WALKER_W - 4, WALKER_H)) {
-          const fromAbove = state.player.vy > 0 && prevBottom <= wy + 8;
+          // Stepping on it counts when the runner is coming down (feet at least a little above its base),
+          // or has only just landed on it. Only a runner on the ground, or still rising, gets hurt.
+          const comingDown = wasAirborne && impactVy > 0 && prevBottom <= wy + WALKER_H - 3;
+          const justLanded = state.elapsed - state.lastLandAt < STOMP_LAND_GRACE;
+          const fromAbove = comingDown || justLanded;
           if (fromAbove) {
             stompWalker(w, i);
-            state.player.vy = state.holding ? STOMP_BOUNCE_HELD : STOMP_BOUNCE;
+            state.player.vy = (state.holding ? STOMP_BOUNCE_HELD : STOMP_BOUNCE) * state.physK;
             state.player.onGround = false;
             state.player.coyote = 0;
             state.jumpCutApplied = false;
@@ -1333,7 +1360,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
         if (!sp.used && state.player.vy >= 0 && hx < sp.x + SPRING_W && hx + hw > sp.x && feet >= sp.y - SPRING_H - 3 && feet <= sp.y + 4) {
           sp.used = true;
           sp.press = 0.3;
-          state.player.vy = SPRING_VELOCITY;
+          state.player.vy = SPRING_VELOCITY * state.physK;
           state.player.onGround = false;
           state.player.coyote = 0;
           state.jumpCutApplied = true; // a launch cannot be cut short
@@ -1434,6 +1461,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
     // flat stretch with no obstacle or gap nearby, so it is never combined with another hazard.
     function trySpawnFlyer() {
       if (state.stageIdx < FLYER_FROM_STAGE || state.elapsed < state.nextFlyerAt) return;
+      if (state.elapsed < state.speedBoostUntil + 1.5) { state.nextFlyerAt = state.elapsed + 0.5; return; }
       const spawnX = W + FLYER_SPAWN_OFFSET;
       const t = (spawnX - PLAYER_X) / (state.speed + FLYER_EXTRA_SPEED);
       const meetX = PLAYER_X + 12 + state.speed * t;
