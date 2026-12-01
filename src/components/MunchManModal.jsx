@@ -1325,6 +1325,10 @@ export default function MunchManModal({ isOpen, onClose }) {
                         </div>
                       )}
 
+                      <button className="munchman-btn" onClick={handlePlayButtonClick}>
+                        Play Again
+                      </button>
+
                       {weekInfo && (
                         <p style={{ fontSize: 12, color: '#ccc', marginTop: 0, marginBottom: 10 }}>
                           Burger XP this week: <b>{weekInfo.week.toLocaleString()}</b>
@@ -1356,12 +1360,7 @@ export default function MunchManModal({ isOpen, onClose }) {
 
                       <GameTopScore game="munch_man" refreshKey={`${score}-${weekInfo ? weekInfo.week : ''}`} />
 
-                      <button className="munchman-btn" onClick={handlePlayButtonClick}>
-                        Play Again
-                      </button>
-                      <p style={{ fontSize: 12, color: '#aaa', marginTop: 8 }}>
-                        Play as often as you like. Monsta Coins come from your weekly Burger XP.
-                      </p>
+
                     </>
                   )}
                 </div>
