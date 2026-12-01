@@ -30,7 +30,7 @@ A simple way to say it: **"Points buy food. Arcade Score wins prizes."**
 ## The weekly coin ladder (replaces the old weekly goal)
 
 - The XP a player earns in a week (Monday to Sunday, Malaysia time) pays Monsta Coins on a ladder, up to a weekly limit. The three games add together.
-- **Option A (chosen by the owner on 25 Nov 2026; finance has not confirmed it, so do not print exact numbers yet).** Month 1 (first 30 days of an account): up to 25 coins a week and 100 in the 30 days. After that: up to 15 a week and 60 in any 30 days, and the account needs a collected order in the last 30 days.
+- **Launch bonus (Option A) for December 2026 and January 2027; the app switches by itself to lower amounts on Monday 1 February 2027 (owner decision, 1 Dec 2026). Finance has not confirmed it, so do not print exact numbers yet.** Month 1 (first 30 days of an account): up to 25 coins a week and 100 in the 30 days. After that: up to 15 a week and 60 in any 30 days, and the account needs a collected order in the last 30 days.
 - A one-time **+5 welcome bonus** for really playing all three games.
 - The owner can change all of these in Admin > Arcade. Always check the numbers with the owner before printing them.
 
