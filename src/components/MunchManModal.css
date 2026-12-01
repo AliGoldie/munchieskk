@@ -126,11 +126,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center; /* never push the title above the box when the content is tall */
+  overflow-y: auto;
   text-align: center;
-  padding: 24px;
+  padding: 16px 20px;
   z-index: 10;
 }
+
+/* the end screen carries more lines now (top score, your best, week XP): tighten the spacing so it fits a phone */
+.munchman-overlay-screen h2 { margin-bottom: 6px; }
+.munchman-overlay-screen p { margin-bottom: 12px; line-height: 1.45; }
 
 .munchman-overlay-screen h2 {
   color: var(--text, #F8FAFC);
@@ -177,9 +182,7 @@
 .mm-dpad {
   width: 100%;
   display: flex;
-  justify-content: flex-start;
-  padding-left: 18px;
-  box-sizing: border-box;
+  justify-content: center;
   margin-top: 14px;
 }
 
