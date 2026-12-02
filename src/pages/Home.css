@@ -860,3 +860,20 @@
 /* Guest-only "join" banner sits close under the arcade band */
 .c-join { padding-block: 8px 24px; }
 .c-vault-card--guest .c-vault-points { font-size: 1.25rem; line-height: 1.15; }
+
+/* Hero buttons: order first, "join free" beside it for guests */
+.c-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.c-hero-actions .c-hero-join {
+  display: inline-flex;
+  align-items: center;
+  padding: 13px 22px;
+  border-radius: var(--r-1b-btn);
+  border: 2px solid var(--gold, #ffc72c);
+  color: var(--gold, #ffc72c);
+  background: rgba(0, 0, 0, .35);
+  font-family: 'Archivo Black', sans-serif;
+  font-size: .9rem;
+  letter-spacing: .04em;
+  text-decoration: none;
+}
+.c-hero-actions .c-hero-join:hover { background: var(--gold, #ffc72c); color: #1a1612; }

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../config/supabase';
 import { isPasswordPwned } from '../utils/pwnedPassword';
-import { Mail } from 'lucide-react';
+import { GoogleIcon, FacebookIcon } from '../components/AuthIcons';
 import './Login.css';
 
 export default function Signup() {
@@ -146,8 +146,11 @@ export default function Signup() {
         </div>
 
         <div className="social-login-group">
-          <button className="btn btn-outline social-btn" onClick={() => loginWithProvider('Google')}>
-            <Mail size={18} /> Sign up with Google
+          <button type="button" className="btn social-btn social-google" onClick={() => loginWithProvider('Google')}>
+            <GoogleIcon /> <span>Sign up with Google</span>
+          </button>
+          <button type="button" className="btn social-btn social-facebook" onClick={() => loginWithProvider('Facebook')}>
+            <FacebookIcon /> <span>Sign up with Facebook</span>
           </button>
         </div>
 

@@ -92,6 +92,9 @@ export default function Layout() {
                 ADMIN
               </Link>
             )}
+            {!user && !['/login', '/signup', '/reset-password'].includes(location.pathname) && (
+              <Link to="/signup" state={{ from: location.pathname }} className="join-chip">JOIN FREE</Link>
+            )}
             {user && (
               <Link to="/loyalty" className="points-chip">
                 <Star size={13} fill="currentColor" strokeWidth={0} />
