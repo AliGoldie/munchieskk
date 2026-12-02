@@ -1,9 +1,9 @@
 .login-page {
-  min-height: 90vh;
+  min-height: calc(100svh - 150px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   position: relative;
   overflow: hidden;
   background:
@@ -27,7 +27,7 @@
   background-color: rgba(19, 17, 16, .86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-4);
   border-radius: 8px;
   border: 1px solid var(--line-strong);
   box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
@@ -39,7 +39,7 @@
 
 .login-card img {
   border-radius: 50% !important;
-  height: 60px !important;
+  height: 48px !important;
 }
 
 .login-card h2 {
@@ -54,7 +54,7 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   text-align: left;
 }
 
@@ -98,7 +98,7 @@
   display: flex;
   align-items: center;
   text-align: center;
-  margin: var(--space-6) 0;
+  margin: var(--space-4) 0;
   color: var(--text-muted);
 }
 
@@ -121,8 +121,8 @@
 .social-login-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  margin-bottom: var(--space-6);
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .social-btn {
@@ -135,10 +135,23 @@
   color: var(--text);
   border: 1px solid var(--line-control);
   box-shadow: none;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: none;
 }
+.social-btn svg { flex: none; }
+.social-login-group .social-btn { text-transform: none; letter-spacing: .01em; font-size: .9rem; }
+/* Google: white button, dark text, the four-colour G on the left. */
+.social-google { background-color: #ffffff; color: #1f1f1f; border-color: #dadce0; }
+.social-google:hover { background-color: #f1f3f4; }
+/* Facebook: Facebook blue, white text, the white f on the left. */
+.social-facebook { background-color: #1877f2; color: #ffffff; border-color: #1877f2; }
+.social-facebook:hover { background-color: #166fe5; }
 
 .social-btn:hover {
-  background-color: rgba(255, 255, 255, .1);
   box-shadow: none;
 }
 
@@ -161,4 +174,20 @@
 
 .error-alert {
   border: 1px solid rgba(239, 68, 68, .3);
+}
+
+/* Short phone screens: tighten the card so the whole form fits above the bottom menu. */
+@media (max-height: 780px) {
+  .login-page { min-height: auto; padding-top: var(--space-2); padding-bottom: var(--space-2); }
+  .login-card { padding: var(--space-4) var(--space-4) var(--space-3); }
+  .login-card > div:first-child:has(> img) { display: none; }
+  .login-card h2 { font-size: 1.25rem; margin: 0 0 6px !important; }
+  .login-card > .text-muted { display: none; }
+  .login-form { gap: var(--space-2); }
+  .form-group label { margin-bottom: 4px; }
+  .form-group input { min-height: 40px; padding: 0.5rem 0.85rem; }
+  .login-divider { margin: var(--space-3) 0; }
+  .social-login-group { margin-bottom: var(--space-3); }
+  .social-btn { min-height: 40px; }
+  .signup-prompt { margin-top: var(--space-2); }
 }

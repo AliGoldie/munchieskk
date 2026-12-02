@@ -199,9 +199,14 @@ export default function Home() {
             Sabah's loudest burgers. Unique hand-pressed patties, loaded fries, platters that
             feed the whole kawan — stack extra patties, cheese or beef strips on anything.
           </p>
-          <button className="btn c-hero-cta" onClick={() => navigate('/menu')}>
-            START AN ORDER <ChevronRight size={18} />
-          </button>
+          <div className="c-hero-actions">
+            <button className="btn c-hero-cta" onClick={() => navigate('/menu')}>
+              START AN ORDER <ChevronRight size={18} />
+            </button>
+            {!user && (
+              <Link to="/signup" state={{ from: '/' }} className="btn c-hero-join">JOIN FREE</Link>
+            )}
+          </div>
           <p className="c-hero-ready">Ready in ~{cookTimeMin} min</p>
           <div className="c-hero-status">
             <span className={`c-status-dot ${shopOpen ? 'is-open' : ''}`} />

@@ -158,6 +158,23 @@
   align-items: center;
 }
 
+.app-layout .join-chip {
+  display: flex;
+  align-items: center;
+  background: var(--gold);
+  border-radius: var(--r-pill);
+  padding: 6px 14px;
+  font-family: 'Archivo', sans-serif;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: #1a1612;
+  text-decoration: none;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.app-layout .join-chip:hover { filter: brightness(1.06); }
+
 .app-layout .points-chip {
   display: flex;
   align-items: center;

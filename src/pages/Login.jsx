@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../config/supabase';
-import { Mail } from 'lucide-react';
+import { GoogleIcon, FacebookIcon } from '../components/AuthIcons';
 import './Login.css';
 
 export default function Login() {
@@ -127,11 +127,11 @@ export default function Login() {
         </div>
 
         <div className="social-login-group">
-          <button className="btn btn-outline social-btn" onClick={() => loginWithProvider('Google')}>
-            <Mail size={18} /> Continue with Google
+          <button type="button" className="btn social-btn social-google" onClick={() => loginWithProvider('Google')}>
+            <GoogleIcon /> <span>Continue with Google</span>
           </button>
-          <button className="btn btn-outline social-btn" onClick={() => loginWithProvider('Facebook')}>
-            Continue with Facebook
+          <button type="button" className="btn social-btn social-facebook" onClick={() => loginWithProvider('Facebook')}>
+            <FacebookIcon /> <span>Continue with Facebook</span>
           </button>
         </div>
 
