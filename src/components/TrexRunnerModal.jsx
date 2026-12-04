@@ -293,7 +293,8 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
     // platform's side wall -- those are timing mistakes, not hazards, so
     // "invincible" only ever means "immune to obstacles".
     const POWERUP_DURATION = 6;
-    const POWERUP_SPEED_MULTIPLIER = 1.5;
+    // The speed boost was too strong to steer (1.5x): 1.3x is still clearly fast, but controllable.
+    const POWERUP_SPEED_MULTIPLIER = 1.3;
     const POWERUP_CHANCE = 0.3;
     const MIN_POWERUP_SPACING = 800;
     // Three lives: a crash costs one and the run continues from solid ground
@@ -325,7 +326,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
     const SPRING_VELOCITY = -760;
     // While the speed boost runs, jumps are quicker by this factor (gravity x k^2, take-off speed x k), so
     // a jump covers about the distance the gaps and obstacles were planned for instead of 1.5 times as far.
-    const BOOST_JUMP_SCALE = 1.25;
+    const BOOST_JUMP_SCALE = 1.15;
 
     // Variable-height jump: pressing jumps immediately at full power, and
     // letting go while still rising cuts the jump short. A full hold is the
@@ -966,8 +967,9 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
       }
 
       // With the shield on, lava and water can't hurt: the runner bounces
-      // straight back out of the pit.
-      if (!landed && invincibleActive && state.player.y + PLAYER_H > HAZARD_Y + 8) {
+      // straight back out of the pit. The speed boost gives the same safety net, because the
+      // runner moves faster than it can steer and would otherwise drop straight into a pit.
+      if (!landed && (invincibleActive || speedBoostActive) && state.player.y + PLAYER_H > HAZARD_Y + 8) {
         state.player.vy = JUMP_VELOCITY * state.physK;
         state.player.coyote = 0;
         state.jumpCutApplied = true;
@@ -2024,7 +2026,11 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
       if (isJumpKey(e)) releaseJump();
     }
 
-    function handlePointerDown() {
+    // A tap anywhere on the game card makes the T-Rex jump (not only on the small picture),
+    // except on the buttons and the landmark info, so a thumb never "misses" on a phone.
+    const tapZone = canvas.closest('.runner-modal-content') || canvas;
+    function handlePointerDown(e) {
+      if (e && e.target && e.target.closest && e.target.closest('button, a, input, [class*="runner-info"], .runner-landmarks')) return;
       jump();
     }
 
@@ -2034,7 +2040,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
-    canvas.addEventListener('pointerdown', handlePointerDown);
+    tapZone.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointerup', handlePointerUp);
     window.addEventListener('pointercancel', handlePointerUp);
     if (import.meta.env.DEV) window.__trex = state;
@@ -2051,7 +2057,7 @@ export default function TrexRunnerModal({ isOpen, onClose }) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
-      canvas.removeEventListener('pointerdown', handlePointerDown);
+      tapZone.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
       if (state.animFrameId) cancelAnimationFrame(state.animFrameId);

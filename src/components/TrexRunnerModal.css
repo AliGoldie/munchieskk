@@ -15,6 +15,7 @@
 }
 
 .runner-modal-content {
+  touch-action: manipulation; /* no double-tap zoom delay on taps */
   position: relative;
   background: var(--surface, #0F172A);
   background-image: radial-gradient(circle at 50% 0%, var(--surface-raised, #1E293B) 0%, var(--surface, #0F172A) 70%);
