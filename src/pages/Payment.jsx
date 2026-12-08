@@ -25,6 +25,9 @@ export default function Payment() {
   const [isSuccess, setIsSuccess] = useState(false);
   // Synchronous (not React state) double-submit guard -- see handlePayment.
   const isPlacingOrderRef = useRef(false);
+  // One random key per checkout (renewed when the cart changes). If an answer is lost and the order is
+  // sent again, the server recognises the key and returns the first order instead of making a second.
+  const requestKeyRef = useRef({ sig: '', key: '' });
 
   const [specialInstructions, setSpecialInstructions] = useState('');
 
@@ -145,7 +148,9 @@ export default function Payment() {
           paymentDetail += ` [Scheduled for ${scheduledDisplayTime}]`;
         }
 
-        const orderId = await placeOrder(paymentDetail, orderMode === 'SCHEDULED' ? scheduledTime : null, appliedPromoCode, promoDiscount, promoFreeItemId, promoFreeItemName, specialInstructions);
+        const sig = JSON.stringify([cart.map(i => [i.cartItemId, i.quantity]), orderMode, scheduledTime, appliedPromoCode, rewardPrizeId, paymentDetail]);
+        if (requestKeyRef.current.sig !== sig) requestKeyRef.current = { sig, key: crypto.randomUUID() };
+        const orderId = await placeOrder(paymentDetail, orderMode === 'SCHEDULED' ? scheduledTime : null, appliedPromoCode, promoDiscount, promoFreeItemId, promoFreeItemName, specialInstructions, requestKeyRef.current.key);
 
         if (!orderId) {
           return;

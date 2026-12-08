@@ -1381,7 +1381,7 @@ const clearManualOverride = async (id) => {
 
   const cartCount = cart.reduce((count, item) => count + item.quantity, 0);
 
-  const placeOrder = async (paymentMethod = 'Cash', scheduledTime = null, appliedPromoCode = null, discountAmount = 0, freeItemId = null, freeItemName = null, specialInstructions = null) => {
+  const placeOrder = async (paymentMethod = 'Cash', scheduledTime = null, appliedPromoCode = null, discountAmount = 0, freeItemId = null, freeItemName = null, specialInstructions = null, requestKey = null) => {
     const notes = specialInstructions && specialInstructions.trim() ? specialInstructions.trim().slice(0, 300) : null;
 
     if (cart.length === 0) return null;
@@ -1519,18 +1519,28 @@ const clearManualOverride = async (id) => {
     }));
 
     // Use atomic RPC for race-condition-free stock deduction for BOTH menu items and add-ons
-    const { data, error } = await supabase.rpc('place_order', {
+    // place_order_once() = place_order() that is safe to repeat: the same key returns the order that
+    // already exists instead of making a second one, and a customer cannot flood the kitchen.
+    // If the database does not have it yet, fall back to place_order() so checkout never breaks.
+    const orderArgs = {
       deductions,
       payload: newOrder,
       p_promo_code: appliedPromoCode,
       p_user_id: user ? user.id : null,
       addon_deductions,
       p_notes: notes
-    });
+    };
+    let { data, error } = requestKey
+      ? await supabase.rpc('place_order_once', { p_request_key: requestKey, ...orderArgs })
+      : await supabase.rpc('place_order', orderArgs);
+    if (error && requestKey && (error.code === 'PGRST202' || /could not find the function/i.test(error.message || ''))) {
+      ({ data, error } = await supabase.rpc('place_order', orderArgs));
+    }
 
     if (error) {
       console.error('Failed to place order via RPC:', error);
-      alert("We couldn't complete that right now. Please try again, or contact us via WhatsApp.");
+      const limit = /^ORDER_LIMIT:\s*(.+)$/.exec(error.message || '');
+      alert(limit ? limit[1] : "We couldn't complete that right now. Please try again, or contact us via WhatsApp.");
       return null;
     }
 
