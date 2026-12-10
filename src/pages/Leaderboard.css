@@ -2,12 +2,12 @@
 .lb-head { display: flex; align-items: center; gap: 8px; }
 .lb-head h1 { margin: 0; font-size: 1.4rem; letter-spacing: 1px; }
 .lb-sub { margin: 4px 0 14px; color: var(--text-2, #cfc7b8); font-size: 0.85rem; }
-.lb-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.lb-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
 .lb-tab {
-  min-height: 40px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong, rgba(255,255,255,0.18));
-  background: transparent; color: var(--text-2, #cfc7b8); font-weight: 700; font-size: 0.85rem; cursor: pointer;
+  min-height: 32px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong, rgba(255,255,255,0.18));
+  background: transparent; color: var(--text-2, #cfc7b8); font-weight: 700; font-size: 0.8rem; cursor: pointer; line-height: 1.1;
 }
-.lb-tab.small { min-height: 36px; padding: 5px 12px; font-size: 0.78rem; }
+.lb-tab.small { min-height: 32px; padding: 4px 9px; font-size: 0.74rem; }
 .lb-tab.on { background: var(--gold, #ffc72c); border-color: var(--gold, #ffc72c); color: #1a1a1a; }
 .lb-card { margin-top: 10px; background: var(--surface-raised, #1f1c19); border: 1px solid rgba(255,199,44,0.3); border-radius: 14px; padding: 6px 10px; }
 .lb-list { list-style: none; margin: 0; padding: 0; }
@@ -28,7 +28,8 @@
 /* Top-3 teaser on the Arcade page */
 .lb-teaser { margin: 0 0 1rem; padding: 0.8rem 0.9rem; border-radius: 14px; background: var(--surface-raised, #1f1c19); border: 1px solid rgba(255,199,44,0.35); color: var(--text, #f6f1e7); }
 .lb-teaser-head { display: flex; align-items: center; gap: 6px; color: var(--gold, #ffc72c); font-size: 0.68rem; font-weight: 800; letter-spacing: 1px; }
-.lb-teaser-head a { margin-left: auto; color: var(--gold, #ffc72c); text-decoration: none; letter-spacing: 0.3px; }
+.lb-see-all { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin-top: 10px; padding: 0 16px; border-radius: 999px; background: var(--gold, #ffc72c); color: #1a1a1a; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.5px; text-decoration: none; }
+.lb-see-all:active { transform: scale(0.98); }
 .lb-teaser ol { list-style: none; margin: 6px 0 0; padding: 0; }
 .lb-teaser li { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; padding: 4px 0; font-size: 0.88rem; }
 .lb-teaser li b { color: var(--gold, #ffc72c); font-variant-numeric: tabular-nums; }
