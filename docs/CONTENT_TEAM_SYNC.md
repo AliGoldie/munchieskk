@@ -68,6 +68,7 @@ Ask questions by opening a GitHub issue titled `Content question: ...`. Answers 
 - **14 Oct 2026** Points are paid **when the order is collected** (order points + 6), not when placed.
 - **14 Oct 2026** Double order points **Tuesday to Thursday**.
 - **14 Oct 2026** Friend referral: inviter +150, friend +30, after the friend's first collected order of RM20 or more.
+- **10 Dec 2026** **Contest coin prizes: PENDING, OFF (do not post).** The monthly contest can pay Monsta Coins automatically to the next few places after the top 3 (they need the minimum score and a collected order during the month). Switched off until Ali turns it on; amounts and number of places are Ali's and finance's call. Nothing to announce yet.
 
 ## Always true
 - Games give no points per run. No "free burger" reward exists for points. Never promise a reward not in `docs/POINTS_SYSTEM.md`.
