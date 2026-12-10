@@ -47,6 +47,7 @@ A simple way to say it: **"Points buy food. Arcade Score wins prizes."**
   - **One account per phone number.** If two accounts share a number, only the better one counts.
   - A **minimum score** applies (300 by default) so that a single quick try does not win.
   - Winners are picked **automatically when the month ends**.
+  - **Extra coin prizes for the next few places (PENDING: the owner has not switched this on, do not post yet).** If switched on, players after the top 3 may get Monsta Coins automatically when the month ends. They need the minimum score and a collected order during the month. No amounts or number of places until the owner confirms.
   - Winners get a **claim code in the app**, shown at the counter **with any order of RM10 or more**, within **90 days** of winning (set by the owner for this contest).
   - **Staff check the top players** in person before handing over a prize.
 

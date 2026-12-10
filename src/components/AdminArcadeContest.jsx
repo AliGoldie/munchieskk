@@ -47,6 +47,9 @@ export default function AdminArcadeContest() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm());
   const [coins, setCoins] = useState({});
+  const [cc, setCc] = useState({ on: false, schedule: '', cap: '' });
+  const [previewId, setPreviewId] = useState('');
+  const [preview, setPreview] = useState(null);
   const [ym, setYm] = useState(() => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kuching' }).slice(0, 7));
 
   const load = useCallback(async () => {
@@ -56,6 +59,8 @@ export default function AdminArcadeContest() {
     setOverview(data);
     const { data: cs } = await supabase.rpc('admin_get_game_coin_settings');
     if (cs) setCoins(Object.fromEntries(Object.entries(cs).map(([k, v]) => [k, String(v)])));
+    const { data: cp } = await supabase.rpc('admin_get_contest_coin_prizes');
+    if (cp) setCc({ on: !!cp.on, schedule: (cp.schedule || []).join(', '), cap: String(cp.cap ?? '') });
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -129,6 +134,28 @@ export default function AdminArcadeContest() {
     load();
   };
 
+  const saveContestCoins = async (e) => {
+    e.preventDefault();
+    const schedule = cc.schedule.split(',').map((x) => x.trim()).filter(Boolean).map((x) => parseInt(x, 10));
+    const cap = parseInt(cc.cap, 10);
+    if (schedule.some((n) => Number.isNaN(n)) || Number.isNaN(cap)) { alert('Use whole numbers only, e.g. 300, 250, 200.'); return; }
+    const { error: err } = await supabase.rpc('admin_set_contest_coin_prizes', { p_on: cc.on, p_schedule: schedule, p_cap: cap });
+    if (err) { alert(err.message); return; }
+    alert('Saved.');
+    load();
+  };
+
+  const showPreview = async (id) => {
+    setPreviewId(id);
+    setPreview(null);
+    if (!id) return;
+    const { data, error: err } = await supabase.rpc('admin_preview_contest_coin_prizes', { p_contest: id });
+    if (err) { alert(err.message); return; }
+    setPreview(data);
+  };
+
+  const ccTotal = cc.schedule.split(',').map((x) => parseInt(x.trim(), 10)).filter((n) => !Number.isNaN(n)).reduce((a, b) => a + b, 0);
+
   return (
     <div>
       <h4 style={{ margin: '0 0 .5rem' }}>Arcade Contest</h4>
@@ -159,6 +186,51 @@ export default function AdminArcadeContest() {
         ))}
         <button type="submit" className="btn btn-sm btn-primary" style={{ alignSelf: 'flex-start' }}>Save coin settings</button>
       </form>
+
+      <h4 style={{ margin: '1.5rem 0 .5rem' }}>Extra Monsta Coin prizes (place 4 onward)</h4>
+      <p className="text-muted" style={{ marginBottom: '.5rem', fontSize: '0.8rem' }}>
+        When a contest ends, the players after the top 3 are paid coins automatically, nobody has to hand anything over.
+        They must have the contest's minimum score, a collected order placed during the contest, and one account per phone number.
+        Staff accounts are skipped. The list below is coins for place 4, then 5, and so on. Payment stops before the cap is crossed. Off until you switch it on.
+      </p>
+      <form onSubmit={saveContestCoins} className="mp-form">
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <input type="checkbox" checked={cc.on} onChange={(e) => setCc((c) => ({ ...c, on: e.target.checked }))} />
+          Pay extra coin prizes when a contest ends
+        </label>
+        <div className="mp-row">
+          <label>Coins for place 4, 5, 6… (comma separated)
+            <input className="price-input" value={cc.schedule} onChange={(e) => setCc((c) => ({ ...c, schedule: e.target.value }))} placeholder="300, 250, 200, 100" />
+          </label>
+          <label>Most coins per contest (cap)
+            <input className="price-input" type="number" min="0" value={cc.cap} onChange={(e) => setCc((c) => ({ ...c, cap: e.target.value }))} />
+          </label>
+        </div>
+        <p className="text-muted" style={{ fontSize: '0.8rem', margin: 0 }}>
+          This list adds up to {ccTotal} coins{cc.cap !== '' && ccTotal > parseInt(cc.cap, 10) ? ' (over the cap, it will not save)' : ''}.
+        </p>
+        <button type="submit" className="btn btn-sm btn-primary" style={{ alignSelf: 'flex-start' }}>Save extra prizes</button>
+      </form>
+      {overview && overview.contests.length > 0 && (
+        <div style={{ marginTop: 8 }}>
+          <label style={{ fontSize: '0.85rem' }}>Who would be paid / was paid, for:{' '}
+            <select className="price-input" value={previewId} onChange={(e) => showPreview(e.target.value)}>
+              <option value="">Choose a contest…</option>
+              {overview.contests.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+            </select>
+          </label>
+          {preview && (
+            <div style={{ fontSize: '0.85rem', marginTop: 6 }}>
+              <strong>{preview.paid ? 'Paid' : 'Planned right now (nothing is paid until the contest ends)'}</strong>
+              {preview.rows.length === 0 ? <p className="text-muted">Nobody qualifies yet.</p> : (
+                <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                  {preview.rows.map((r) => <li key={r.place}>Place {r.place}: {r.name || 'Player'}, {r.score} XP, {r.coins} coins</li>)}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <h4 style={{ margin: '1.5rem 0 .5rem' }}>{form.id ? 'Edit contest' : 'New contest'}</h4>
       <form onSubmit={save} className="mp-form">
