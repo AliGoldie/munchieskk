@@ -55,9 +55,9 @@ test('the Arcade page shows the top three and links to the full board', async ({
   await mockBoard(page, []);
   await page.goto('/arcade', { waitUntil: 'networkidle' });
   const teaser = page.locator('.lb-teaser');
-  await expect(teaser).toContainText('TOP PLAYERS THIS WEEK');
+  await expect(teaser).toContainText('TOP 3 THIS WEEK');
   await expect(teaser.locator('li')).toHaveCount(3);
-  await teaser.locator('a', { hasText: 'See all' }).click();
+  await teaser.locator('a', { hasText: 'SEE FULL LEADERBOARD' }).click();
   await expect(page).toHaveURL(/\/leaderboard$/);
 });
 

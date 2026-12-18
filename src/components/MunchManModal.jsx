@@ -10,7 +10,9 @@ import { LEVELS } from './munchManLevels';
 import './MunchManModal.css';
 
 // Share of the burgers on the maze you must eat to clear it: gentle on the first mazes, everything on the last.
-const LEVEL_NEED = [0.6, 0.75, 0.9, 1];
+const LEVEL_NEED = [0.8, 0.9, 1, 1];
+const SWEEP_MS = 6000; // grace after the target is reached on mazes 1-2: eat the rest for a bonus
+const SWEEP_BONUS = 300;
 
 export default function MunchManModal({ isOpen, onClose }) {
   const { user, setUser } = useAuth();
@@ -287,6 +289,7 @@ export default function MunchManModal({ isOpen, onClose }) {
       totalDots: 0,
       timeBonus: 0,
       levelBannerUntil: 0,
+      sweepUntil: 0,
       level: 1,
       dotsEaten: 0,
       pelletsEaten: 0,
@@ -396,6 +399,7 @@ export default function MunchManModal({ isOpen, onClose }) {
       state.ghostsEaten = 0;
       state.timeBonus = 0;
       state.levelBannerUntil = 0;
+      state.sweepUntil = 0;
 
       state.score = 0;
       state.lives = 3;
@@ -442,6 +446,7 @@ export default function MunchManModal({ isOpen, onClose }) {
       state.timeBonus += LEVEL_TIME_BONUS;
       setupLevel(levelIdx + 1);
       state.levelBannerUntil = performance.now() + 2400;
+      state.sweepUntil = 0;
       sfxWin();
       particles.emit(state.player.x + CELL / 2, state.player.y + CELL / 2, { n: 24, color: '255,214,80', speed: 160, life: 0.8, size: 3.5 });
       addPop(COLS * CELL / 2, ROWS * CELL / 2, `+${LEVEL_TIME_BONUS}s`);
@@ -579,8 +584,17 @@ export default function MunchManModal({ isOpen, onClose }) {
         }
       }
       if (need >= 1) return remaining === 0 && state.pellets.every(p => p.eaten);
-      // earlier mazes: clear them once enough burgers are eaten (power pellets are optional)
-      return remaining <= Math.floor(state.totalDots * (1 - need));
+      // mazes 1-2: target reached opens a short sweep window; every burger eaten inside it pays a bonus
+      if (remaining > Math.floor(state.totalDots * (1 - need) + 1e-9)) return false;
+      const now = performance.now();
+      if (!state.sweepUntil) state.sweepUntil = now + SWEEP_MS;
+      if (remaining === 0) {
+        state.score += SWEEP_BONUS;
+        setScore(state.score);
+        addPop(COLS * CELL / 2, ROWS * CELL / 2 - 20, `CLEAN SWEEP +${SWEEP_BONUS}`);
+        return true;
+      }
+      return now >= state.sweepUntil;
     }
 
     function checkGhostCollision() {
@@ -1018,7 +1032,24 @@ export default function MunchManModal({ isOpen, onClose }) {
       }
     }
 
+    function drawSweepBanner() {
+      if (!state.sweepUntil) return;
+      const left = Math.max(0, Math.ceil((state.sweepUntil - performance.now()) / 1000));
+      const label = `ALMOST! Eat the rest for +${SWEEP_BONUS}  ·  ${left}s`;
+      ctx.save();
+      ctx.font = '900 13px sans-serif';
+      const w = ctx.measureText(label).width + 24;
+      ctx.fillStyle = 'rgba(20, 16, 12, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(canvas.width / 2 - w / 2, canvas.height / 2 - 34, w, 28, 10);
+      ctx.fill();
+      ctx.fillStyle = '#7CFC9A';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, canvas.width / 2, canvas.height / 2 - 15);
+      ctx.restore();
+    }
     function drawLevelBanner() {
+      drawSweepBanner();
       const left = state.levelBannerUntil - performance.now();
       if (left <= 0) return;
       const lv = LEVELS[levelIdx];

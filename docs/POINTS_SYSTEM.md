@@ -115,6 +115,11 @@ Say it that way: *points buy food, Arcade Score wins prizes.* It applies to all 
   - Winners are picked automatically when the contest ends. Only **first names** are shown. Winners show a claim code at the counter
     (claimed **with any order of RM10 or more**; the claim window is set per contest: **90 days** for the first contest).
   - Scores are checked: impossible scores are not counted, and staff check the top players in person.
+  - **Extra coin prizes (places 4 onward, migration 20261210000000):** OFF until the owner switches it on in Admin > Arcade. When a contest ends, the next
+    qualifying players are paid Monsta Coins automatically, by position, from a list the owner edits (coins for place 4, 5, 6 and so on) with a hard cap on the
+    total per contest (paying stops before the cap is crossed; a list over the cap cannot be saved). To qualify: the contest's minimum score, a COLLECTED order placed
+    during the contest, a normal (non-staff) account, one account per phone number. Nobody hands anything over. Each payment is recorded once in
+    `arcade_contest_coin_awards`. The starting list and cap were set with finance; the values live in `arcade_settings` and Admin, not in this file.
 - **Munch-Man matches the other two games:** no points for a win or a streak (the streak is only a badge). Its score counts toward Arcade Score.
 - **Do not say** that T-Rex Runner or Speed Grab give loyalty points for every personal best. They no longer do.
 

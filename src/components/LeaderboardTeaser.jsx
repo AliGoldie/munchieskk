@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trophy } from 'lucide-react';
+import { Trophy, ArrowRight } from 'lucide-react';
 import { supabase } from '../config/supabase';
 import '../pages/Leaderboard.css';
 
@@ -23,8 +23,7 @@ export default function LeaderboardTeaser() {
   return (
     <div className="lb-teaser">
       <div className="lb-teaser-head">
-        <Trophy size={13} /> TOP PLAYERS THIS WEEK
-        <Link to="/leaderboard">See all →</Link>
+        <Trophy size={13} /> TOP 3 THIS WEEK
       </div>
       {rows.length === 0 ? (
         <p>No scores yet this week. Be the first on the board!</p>
@@ -39,6 +38,7 @@ export default function LeaderboardTeaser() {
           ))}
         </ol>
       )}
+      <Link to="/leaderboard" className="lb-see-all">SEE FULL LEADERBOARD <ArrowRight size={16} /></Link>
     </div>
   );
 }

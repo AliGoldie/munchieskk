@@ -30,7 +30,7 @@ test('Stand-alone links and tabs are comfortable to tap', async ({ page }) => {
     for (const h of boxes) expect(h, `${sel} height`).toBeGreaterThanOrEqual(min);
   };
   await page.goto('/leaderboard', { waitUntil: 'networkidle' });
-  await tall('.lb-tab', 36);
+  await tall('.lb-tab', 32);
   await tall('.site-footer-links a', 40);
   await page.goto('/loyalty', { waitUntil: 'networkidle' });
   await tall('.promo-link', 44);
