@@ -354,10 +354,9 @@ export default function Payment() {
                   setPromoStatus({ state: 'checking', message: '' });
 
                   try {
-                    const { data, error } = await supabase.rpc('validate_and_apply_promo', {
+                    const { data, error } = await supabase.rpc('check_promo_code', {
                       p_code: promoCodeInput,
                       p_order_total: cartTotal,
-                      p_user_id: user?.id || null,
                       p_cart_items: cart
                     });
 

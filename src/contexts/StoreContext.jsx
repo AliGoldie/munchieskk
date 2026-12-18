@@ -196,8 +196,6 @@ export function StoreProvider({ children }) {
       // All five reads go out at once; they used to wait for each other, so the
       // menu only started loading after prizes and shop settings came back.
       const settle = (q) => Promise.resolve(q).catch((e) => ({ data: null, error: e }));
-      // Switch any reward price whose date has come (no-op most days).
-      settle(supabase.rpc('apply_due_reward_prices'));
       const [prizesRes, settingsRes, menuRes, addonsRes, assignmentsRes, slotsRes, ladderRes] = await Promise.all([
         settle(supabase.from('loyalty_prizes').select('*').eq('is_active', true).order('points_cost', { ascending: true })),
         settle(supabase.from('store_settings').select('*').eq('id', 'main_store').maybeSingle()),
@@ -1761,8 +1759,6 @@ const clearManualOverride = async (id) => {
   // Everything is checked server-side (apply_order_reward); the order stands
   // either way, so a failure here only means no reward and no points taken.
   const applyOrderReward = async (orderId, prizeId) => {
-    // Make sure a price drop that is due has been switched before coins are taken.
-    await Promise.resolve(supabase.rpc('apply_due_reward_prices')).catch(() => {});
     const { data, error } = await supabase.rpc('apply_order_reward', { p_order_id: orderId, p_prize_id: prizeId });
     if (error) return { ok: false, message: error.message || 'The reward could not be added.' };
     const spent = Number(data?.points_spent) || 0;
