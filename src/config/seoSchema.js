@@ -43,7 +43,7 @@ export function restaurantSchema({ weeklySchedule, minPriceCents, maxPriceCents 
     image: abs(SITE.ogImage),
     logo: abs('/images/logo.png'),
     telephone: SITE.phone,
-    description: 'Beef, chicken and lamb burgers, loaded fries and sharing platters in Kota Kinabalu, Sabah. Order online for pickup or GrabFood delivery.',
+    description: 'MunchiesKK: burgers, loaded fries and platters with local Sabahan flavours and homemade sauces. Try SUMANDAK, our Sabahan-style burger with sambal tuhau.',
     servesCuisine: ['Burgers', 'Fast food', 'Loaded fries', 'Sabahan'],
     address,
     areaServed: { '@type': 'City', name: SITE.locality },

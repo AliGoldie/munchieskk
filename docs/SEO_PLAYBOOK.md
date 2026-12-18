@@ -30,6 +30,7 @@ most of the ranking is won.
 - Approved search description: "MunchiesKK: burgers, loaded fries and platters with local Sabahan flavours and homemade sauces. Try SUMANDAK, our Sabahan-style burger with sambal tuhau."
 - Public text never says what is inside the patties (no meat types in generic lines, no ingredients, weights, suppliers or origin). Menu item names and toppings/sauces are fine. "Handcrafted patties" is allowed; buns are not handcrafted.
 - The developers apply the wording in `src/config/seoConfig.js` and `src/config/seoSchema.js` (tracked in the GitHub issue comment). This playbook only records the decision.
+- Applied 18 Dec 2026: home page description, structured data and `index.html` now use the approved description. The menu page description lost its meat types (words removed, nothing new invented).
 - Location words (area, landmark, parking) stay out of public text until Ali announces the opening.
 
 ## Needed from you (the site cannot know these)
