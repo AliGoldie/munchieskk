@@ -34,7 +34,7 @@ Games pay **no** points per play. There is no daily game payout.
 ## 3. How Order Points are spent
 
 At checkout the customer picks one reward. It is added to the order at RM0 and the points are deducted. If the order is cancelled, the points are returned.
-Rules: **one reward per order**, a **minimum order of RM20** (RM30 for the platter until 31 Dec 2026, then under review),
+Rules: **one reward per order**, a **minimum order set per reward** (Cheese, Egg and Fries RM12; Ice BB RM15; Mushy2 RM20; platter RM30, finance reply Dec 2026),
 and a monthly limit by rank (Rookie 1, Regular 2, Pro 3, Master 4, Ultimate 5 rewards a month).
 
 | Reward | Order Points | Our cost (finance to fill in) |
