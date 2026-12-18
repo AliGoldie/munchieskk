@@ -1,3 +1,4 @@
+import { HOME_FAQ } from '../config/faq';
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight, Gamepad2, Star, Users } from 'lucide-react';
@@ -194,7 +195,7 @@ export default function Home() {
         <img src="/images/Trex.png" alt="" className="c-hero-mascot" aria-hidden="true" width="180" height="121" />
         <div className="c-hero-content">
           <p className="c-eyebrow">MADE WITH LOVE TO SATISFY YOUR HUNGER</p>
-          <h1 className="c-hero-h1">EAT LIKE<br /><span>A MONSTA.</span></h1>
+          <h1 className="c-hero-h1">EAT LIKE<br /><span>A MONSTA.</span><span className="sr-only"> Handcrafted burgers in Penampang and Kota Kinabalu</span></h1>
           <p className="c-hero-body">
             Sabah's loudest burgers. Unique hand-pressed patties, loaded fries, platters that
             feed the whole kawan — stack extra patties, cheese or beef strips on anything.
@@ -450,9 +451,9 @@ export default function Home() {
 
       {/* ================= ABOUT (plain-language text for visitors and search engines) ================= */}
       <section className="c-section c-about">
-        <h2>BURGERS MADE IN KOTA KINABALU</h2>
+        <h2>HANDCRAFTED BURGERS IN PENAMPANG &amp; KOTA KINABALU</h2>
         <p>
-          MunchiesKK is a Kota Kinabalu burger kitchen in Sabah. We hand-press our patties, load our
+          MunchiesKK is a burger kitchen in Penampang, Kota Kinabalu, Sabah. We hand-press our patties, load our
           fries and build sharing platters for the whole kawan. Try the Sumandak burger with sambal
           tuhau, a Sabahan favourite, or Monsta Fries piled with smoky beefacon, melted cheddar and
           our CZ sauce.
@@ -463,6 +464,18 @@ export default function Home() {
           food in the <Link to="/loyalty">Prize Vault</Link>.
         </p>
         <p><Link to="/menu" className="c-about-link">See the full menu <ChevronRight size={16} /></Link></p>
+      </section>
+
+      {/* ================= FAQ (same text goes into the FAQPage data for Google) ================= */}
+      <section className="c-section c-faq" aria-labelledby="home-faq-title">
+        <h2 id="home-faq-title">QUESTIONS</h2>
+        {HOME_FAQ.map(({ q, a }) => (
+          <details key={q} className="c-faq-item">
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+        <p className="c-faq-more"><Link to="/location" className="c-about-link">Location &amp; hours <ChevronRight size={16} /></Link></p>
       </section>
 
       {/* ================= FOOTER ================= */}

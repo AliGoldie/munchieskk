@@ -10,6 +10,9 @@ const DAYS = [
   ['Fri', 'Friday'], ['Sat', 'Saturday'], ['Sun', 'Sunday'],
 ];
 
+// Places we serve (pickup customers come from these areas).
+const AREAS_SERVED = ['Penampang', 'Kota Kinabalu', 'Donggongon', 'Putatan', 'Luyang', 'Inanam'];
+
 const abs = (path) => (path.startsWith('http') ? path : `${SITE.url}${path}`);
 
 export function openingHoursFromSchedule(weeklySchedule) {
@@ -43,10 +46,10 @@ export function restaurantSchema({ weeklySchedule, minPriceCents, maxPriceCents 
     image: abs(SITE.ogImage),
     logo: abs('/images/logo.png'),
     telephone: SITE.phone,
-    description: 'Beef, chicken and lamb burgers, loaded fries and sharing platters in Kota Kinabalu, Sabah. Order online for pickup or GrabFood delivery.',
-    servesCuisine: ['Burgers', 'Fast food', 'Loaded fries', 'Sabahan'],
+    description: 'MunchiesKK: burgers, loaded fries and platters with local Sabahan flavours and homemade sauces. Try SUMANDAK, our Sabahan-style burger with sambal tuhau.',
+    servesCuisine: ['Burgers', 'Sliders', 'Fast food', 'Loaded fries', 'Sabahan'],
     address,
-    areaServed: { '@type': 'City', name: SITE.locality },
+    areaServed: AREAS_SERVED.map(name => ({ '@type': 'City', name })),
     hasMenu: `${SITE.url}/menu`,
     acceptsReservations: false,
     sameAs: SITE.sameAs,
@@ -130,5 +133,19 @@ export function cateringSchema() {
     provider: { '@id': `${SITE.url}/#restaurant` },
     areaServed: { '@type': 'City', name: SITE.locality },
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Catering packs', itemListElement: offers },
+  };
+}
+
+// Question-and-answer markup for the home page FAQ (same text as the page).
+export function faqSchema(items) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${SITE.url}/#faq`,
+    mainEntity: items.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
   };
 }

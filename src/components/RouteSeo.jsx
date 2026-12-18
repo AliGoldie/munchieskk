@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useStore } from '../contexts/StoreContext';
 import { SITE, seoForPath } from '../config/seoConfig';
-import { restaurantSchema, menuSchema, cateringSchema } from '../config/seoSchema';
+import { HOME_FAQ } from '../config/faq';
+import { faqSchema, restaurantSchema, menuSchema, cateringSchema } from '../config/seoSchema';
 
 // Keeps the page <head> (title, description, canonical, social-share tags and
 // structured data) correct as the customer moves around the app. The same
@@ -80,7 +81,8 @@ export default function RouteSeo() {
       maxPriceCents: prices.length ? Math.max(...prices) : undefined,
     });
     // The business appears on the pages that are about the shop itself.
-    setJsonLd('ld-restaurant', path === '/' || path === '/menu' ? business : null);
+    setJsonLd('ld-restaurant', path === '/' || path === '/menu' || path === '/location' ? business : null);
+    setJsonLd('ld-faq', path === '/' ? faqSchema(HOME_FAQ) : null);
     setJsonLd('ld-menu', path === '/menu' ? menuSchema(menu, categoriesList) : null);
     setJsonLd('ld-catering', path === '/catering' ? cateringSchema() : null);
   }, [pathname, menu, categoriesList, shopSettings]);

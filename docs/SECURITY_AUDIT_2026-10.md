@@ -5,6 +5,13 @@
 > - Open items 1, 3 and 4 were not re-checked and may still apply.
 > - Rules source of truth: `docs/POINTS_SYSTEM.md`.
 
+> **Update, 18 Dec 2026 (Supabase security check, read-only):**
+> - Promo codes: the browser now calls `check_promo_code()` (login required, pauses a customer after 8 wrong tries in 10 minutes). The old `validate_and_apply_promo()` is closed to the browser and used only inside `place_order()`. Migration `20261204000000`.
+> - `apply_due_reward_prices()` runs on a 5-minute schedule (pg_cron) and is closed to the browser. The page still shows the right price meanwhile (`withDuePrice`).
+> - Catering form: checked, already refuses requests while catering is Off (live setting is Off) and blocks repeat requests from the same phone.
+> - Leaked-password protection stays off until the Supabase plan is upgraded (owner decision: only when really needed).
+> - The linter's "signed-in users can run this" warnings on admin functions are expected; checked live on 18 Dec: every admin_* function and the staff actions (collect, cancel, fulfil, GrabFood, stock) check for an admin inside. The one exception is `expire_stale_redemptions()`, a clean-up any signed-in user can trigger (it only expires redemptions already past their time); candidate to move to a schedule later.
+
 Scope: Supabase database (tables, row-level security, functions, storage, auth
 advisors), the website code, HTTP headers, dependencies. Method: read the
 live function code and policies, then **reproduced each suspected hole on a

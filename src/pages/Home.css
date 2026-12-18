@@ -877,3 +877,15 @@
   text-decoration: none;
 }
 .c-hero-actions .c-hero-join:hover { background: var(--gold, #ffc72c); color: #1a1612; }
+
+/* FAQ */
+.c-faq h2 { margin-bottom: var(--space-3); }
+.c-faq-item { border-top: 1px solid var(--border, rgba(0,0,0,.12)); padding: 2px 0; }
+.c-faq-item:last-of-type { border-bottom: 1px solid var(--border, rgba(0,0,0,.12)); }
+.c-faq-item summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-size: .95rem; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 44px; }
+.c-faq-item summary::-webkit-details-marker { display: none; }
+.c-faq-item summary::after { content: '+'; font-size: 1.3rem; font-weight: 700; line-height: 1; transition: transform .18s ease; }
+.c-faq-item[open] summary::after { transform: rotate(45deg); }
+.c-faq-item p { margin: 0 0 14px; font-size: .9rem; line-height: 1.55; }
+.c-faq-more { margin-top: var(--space-3); }
+@media (prefers-reduced-motion: reduce) { .c-faq-item summary::after { transition: none; } }

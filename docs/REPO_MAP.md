@@ -22,7 +22,8 @@ One page so anyone (Ali, a developer, an AI agent) can find things fast. Updated
 
 | Path | What it is |
 |---|---|
-| `src/pages/` | One file per page: `Home`, `Menu`, `Cart`, `Payment`, `OrderStatus`, `Loyalty`, `Arcade`, `Leaderboard`, `Profile`, `Catering`, `Privacy`, `Login`, `Signup`, `ResetPassword`. |
+| `src/pages/` | One file per page: `Home`, `Menu`, `Cart`, `Payment`, `OrderStatus`, `Loyalty`, `Arcade`, `Leaderboard`, `Profile`, `Catering`, `Location`, `Privacy`, `Login`, `Signup`, `ResetPassword`. |
+| `src/config/seoConfig.js`, `seoSchema.js`, `faq.js`, `scripts/prerender-seo.mjs`, `scripts/menu-html.mjs` | Search-engine setup. Titles, descriptions and sitemap dates per page; business and FAQ data for Google; at build time the live menu (names and prices) is written into the page source of `/` and `/menu`. |
 | `src/pages/Admin.jsx` | The whole staff dashboard (very large; one section per sidebar tab). `AdminReports.jsx` is the PDF reports page. |
 | `src/components/` | Shared pieces (`PromoBanner` is the one banner look used on Menu, Loyalty and Arcade; `InstallPrompt` is the "install the app" banner shown by the layout): `RankCard`, `CheckoutRewards`, game modals (`TrexRunnerModal`, `SpeedGrabModal`, `MunchManModal`; `GameTopScore` is the shared top-score line on their end screens), and admin panels (`Admin*.jsx`). |
 | `src/contexts/StoreContext.jsx` | Loads the menu, add-ons, rewards, shop settings and orders from the database, and holds the cart. |

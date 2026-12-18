@@ -117,6 +117,7 @@ export default function Layout() {
           {!isAdmin && (
             <p className="site-footer-links">
               <a href={`https://wa.me/${siteConfig.whatsappNumber}`} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+              <Link to="/location">Location &amp; hours</Link>
               <Link to="/privacy">Privacy Policy</Link>
             </p>
           )}

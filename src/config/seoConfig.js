@@ -34,36 +34,40 @@ export const SITE = {
 
 const cheapestPack = Math.min(...SLIDER_TRAYS.map(t => t.price)) / 100;
 
+// `lastmod` is the date the page's content really changed (update it when you
+// change a page's content; it is NOT the build date). `sitemap: false` keeps a
+// page out of sitemap.xml while it keeps its own title and description.
 export const ROUTE_SEO = {
   '/': {
-    title: 'MunchiesKK | Burgers in Kota Kinabalu, Sabah',
-    description: "MunchiesKK serves juicy beef, chicken and lamb burgers, loaded Monsta Fries and sharing platters in Kota Kinabalu, Sabah. Order online for pickup or GrabFood delivery.",
-    changefreq: 'daily',
-    priority: '1.0',
+    title: 'MunchiesKK | Handcrafted Burgers & Sliders in Penampang & Kota Kinabalu',
+    description: "MunchiesKK: burgers, loaded fries and platters with local Sabahan flavours and homemade sauces. Try SUMANDAK, our Sabahan-style burger with sambal tuhau.",
+    lastmod: '2026-12-18',
   },
   '/menu': {
-    title: 'Menu: Burgers, Fries & Platters | MunchiesKK Kota Kinabalu',
-    description: 'The full MunchiesKK menu: beef, chicken and lamb burgers, Sabah-style Sumandak, loaded Monsta Fries, platters and drinks. Order online for pickup in Kota Kinabalu.',
-    changefreq: 'daily',
-    priority: '0.9',
+    title: 'Menu & Prices | Burgers, Sliders & Loaded Fries in KK | MunchiesKK',
+    description: 'View the full MunchiesKK menu with live prices in Penampang & Kota Kinabalu: burgers, Sabah-style Sumandak, loaded Monsta Fries, slider packs and drinks.',
+    lastmod: '2026-12-18',
   },
   '/catering': {
     title: 'Slider Catering in Kota Kinabalu | MunchiesKK',
     description: `Slider catering packs in Kota Kinabalu: ${SLIDERS_PER_TRAY} sliders per pack from RM${cheapestPack}. Book 5 days ahead for office lunches, birthdays and kenduri.`,
-    changefreq: 'weekly',
-    priority: '0.8',
+    lastmod: '2026-12-10',
   },
   '/loyalty': {
-    title: 'Rewards & Prize Vault | MunchiesKK',
+    title: 'Monsta Coins & Arcade Rewards | MunchiesKK',
     description: 'Join MunchiesKK free: earn Monsta Coins on every order and unlock free burgers, fries and drinks from the Prize Vault.',
-    changefreq: 'weekly',
-    priority: '0.5',
+    lastmod: '2026-12-02',
+  },
+  '/location': {
+    title: 'Location, Hours & Contact | MunchiesKK Penampang, Sabah',
+    description: 'Find MunchiesKK in Penampang, Kota Kinabalu. See our address, opening hours, Google Maps directions and WhatsApp link.',
+    lastmod: '2026-12-18',
   },
   '/privacy': {
     title: 'Privacy Policy | MunchiesKK',
     description: 'How MunchiesKK collects, uses and protects your information when you order, earn Monsta Coins and play the arcade.',
-    changefreq: 'yearly',
-    priority: '0.2',
+    lastmod: '2026-11-19',
+    sitemap: false,
   },
 };
 

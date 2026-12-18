@@ -30,6 +30,7 @@ most of the ranking is won.
 - Approved search description: "MunchiesKK: burgers, loaded fries and platters with local Sabahan flavours and homemade sauces. Try SUMANDAK, our Sabahan-style burger with sambal tuhau."
 - Public text never says what is inside the patties (no meat types in generic lines, no ingredients, weights, suppliers or origin). Menu item names and toppings/sauces are fine. "Handcrafted patties" is allowed; buns are not handcrafted.
 - The developers apply the wording in `src/config/seoConfig.js` and `src/config/seoSchema.js` (tracked in the GitHub issue comment). This playbook only records the decision.
+- Applied 18 Dec 2026: home page description, structured data and `index.html` now use the approved description. The menu page description lost its meat types (words removed, nothing new invented).
 - Location words (area, landmark, parking) stay out of public text until Ali announces the opening.
 
 ## Needed from you (the site cannot know these)
@@ -82,3 +83,13 @@ most of the ranking is won.
   business profile suspended).
 - A blog for its own sake. If you add content, make it genuinely useful, such as
   "Sabahan burger flavours explained" or catering guides.
+
+## Hyper-local upgrade (18 Dec 2026)
+
+Done in our own stack (React + Vite), not Next.js:
+- **Menu in the page source.** At build time `scripts/prerender-seo.mjs` reads the live menu (item names and prices only, with the public key the app already uses) and writes it into `/` and `/menu` as visually hidden text that the app replaces when it starts. It updates on each deploy, not live. If the keys are missing the build still works, without the list. To keep it fresh without code changes, redeploy on a schedule (Vercel deploy hook) or after big menu edits.
+- **Titles and descriptions** per page in `seoConfig.js`. Home keeps the approved description. Public text never says meat types, "smash", or what is in the patties.
+- **/location page** (address, live opening hours, Google Maps button, WhatsApp). No embedded map: the security policy blocks frames on purpose.
+- **Home FAQ** (4 questions) with matching FAQPage data. Text lives in `src/config/faq.js`.
+- **Sitemap**: `/`, `/menu`, `/catering`, `/loyalty`, `/location`; no `/privacy`; no changefreq or priority; `lastmod` is the date set per page in `seoConfig.js` (edit it when a page's content changes).
+- **Not added on purpose:** a hard-coded star rating in the structured data (Google ignores or penalises self-written ratings and it would go stale; the real rating shows from Google Business Profile); a catering FAQ and catering title change while catering is Off; a "halal" claim until it is confirmed true.

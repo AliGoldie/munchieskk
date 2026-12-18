@@ -1,0 +1,8 @@
+.location-page h2 { display: flex; align-items: center; gap: 8px; }
+.location-address { font-size: 1rem !important; color: var(--text) !important; font-weight: 600; }
+.location-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--munchies-yellow); color: #111 !important; font-weight: 800; text-decoration: none !important; transition: transform .12s ease; }
+.location-btn:active { transform: scale(.97); }
+.location-hours { width: 100%; border-collapse: collapse; margin: var(--space-2) 0; }
+.location-hours th, .location-hours td { text-align: left; padding: 10px 0; font-size: .92rem; border-bottom: 1px solid var(--border, rgba(0,0,0,.12)); color: var(--text-2); }
+.location-hours th { color: var(--text); font-weight: 700; width: 40%; }
+@media (prefers-reduced-motion: reduce) { .location-btn { transition: none; } }
