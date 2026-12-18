@@ -10,7 +10,7 @@
 > - `apply_due_reward_prices()` runs on a 5-minute schedule (pg_cron) and is closed to the browser. The page still shows the right price meanwhile (`withDuePrice`).
 > - Catering form: checked, already refuses requests while catering is Off (live setting is Off) and blocks repeat requests from the same phone.
 > - Leaked-password protection stays off until the Supabase plan is upgraded (owner decision: only when really needed).
-> - The linter's "signed-in users can run this" warnings on admin functions are expected; each one checks for an admin inside the function.
+> - The linter's "signed-in users can run this" warnings on admin functions are expected; checked live on 18 Dec: every admin_* function and the staff actions (collect, cancel, fulfil, GrabFood, stock) check for an admin inside. The one exception is `expire_stale_redemptions()`, a clean-up any signed-in user can trigger (it only expires redemptions already past their time); candidate to move to a schedule later.
 
 Scope: Supabase database (tables, row-level security, functions, storage, auth
 advisors), the website code, HTTP headers, dependencies. Method: read the
