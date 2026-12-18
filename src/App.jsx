@@ -22,6 +22,7 @@ const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const OrderStatus = lazy(() => import('./pages/OrderStatus'));
 const Catering = lazy(() => import('./pages/Catering'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const Location = lazy(() => import('./pages/Location'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Admin = lazy(() => import('./pages/Admin'));
 const AdminReports = lazy(() => import('./pages/AdminReports'));
@@ -58,6 +59,7 @@ function App() {
         <Route path="payment" element={<Payment />} />
         <Route path="order/:id" element={<OrderStatus />} />
         <Route path="catering" element={<Catering />} />
+        <Route path="location" element={<Location />} />
         <Route path="privacy" element={<Privacy />} />
         <Route element={<AdminRoute />}>
           <Route path="admin" element={

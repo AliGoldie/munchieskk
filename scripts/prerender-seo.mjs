@@ -12,7 +12,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SITE, ROUTE_SEO } from '../src/config/seoConfig.js';
-import { restaurantSchema, cateringSchema } from '../src/config/seoSchema.js';
+import { restaurantSchema, cateringSchema, faqSchema } from '../src/config/seoSchema.js';
+import { HOME_FAQ } from '../src/config/faq.js';
+import { fetchMenu, menuHtml, priceRange } from './menu-html.mjs';
 
 const dist = path.resolve('dist');
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
@@ -26,7 +28,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const jsonLd = (id, data) =>
   `<script type="application/ld+json" id="${id}">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
-function headFor(route, seo) {
+function headFor(route, seo, menu) {
   const canonical = `${SITE.url}${route === '/' ? '/' : route}`;
   const image = `${SITE.url}${SITE.ogImage}`;
   const lines = [
@@ -51,13 +53,14 @@ function headFor(route, seo) {
     `<meta name="twitter:description" content="${esc(seo.description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
   ];
-  if (route === '/' || route === '/menu') lines.push(jsonLd('ld-restaurant', restaurantSchema()));
+  if (route === '/' || route === '/menu' || route === '/location') lines.push(jsonLd('ld-restaurant', restaurantSchema(priceRange(menu))));
+  if (route === '/') lines.push(jsonLd('ld-faq', faqSchema(HOME_FAQ)));
   if (route === '/catering') lines.push(jsonLd('ld-catering', cateringSchema()));
   return lines.map((l) => `    ${l}`).join('\n');
 }
 
 function noscriptFor(route, seo) {
-  const h1 = route === '/' ? 'MunchiesKK: burgers in Kota Kinabalu, Sabah' : seo.title.split(' | ')[0].split(': ')[0];
+  const h1 = route === '/' ? 'Handcrafted Burgers in Penampang & Kota Kinabalu' : seo.title.split(' | ')[0].split(': ')[0];
   return `<noscript>
       <main style="font-family:sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem">
         <h1>${esc(h1)}</h1>
@@ -68,26 +71,35 @@ function noscriptFor(route, seo) {
     </noscript>`;
 }
 
+// Live menu for the page source (search engines read this before any JavaScript
+// runs). Needs the same two variables the app is built with; if they are missing
+// or the database is unreachable the build still succeeds, just without the list.
+const menu = await fetchMenu(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY);
+console.log(menu ? `[seo] menu fetched: ${menu.length} items` : '[seo] menu not fetched (no keys or unreachable): pages built without the list');
+
 const written = [];
 for (const [route, seo] of Object.entries(ROUTE_SEO)) {
   let html = template.replace(
     new RegExp(`${START}[\\s\\S]*?${END}`),
-    `${START}\n${headFor(route, seo)}\n    ${END}`
+    `${START}\n${headFor(route, seo, menu)}\n    ${END}`
   );
-  html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${noscriptFor(route, seo)}`);
+  // On / and /menu the real menu sits inside #root as visually hidden text; the
+  // app replaces it the moment it starts, so visitors never see it twice.
+  const fallback = (route === '/' || route === '/menu') ? menuHtml(menu) : '';
+  html = html.replace('<div id="root"></div>',
+    `<div id="root">${fallback ? `<div style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">${fallback}</div>` : ''}</div>\n    ${noscriptFor(route, seo)}`);
   const file = route === '/' ? 'index.html' : `${route.slice(1)}.html`;
   fs.writeFileSync(path.join(dist, file), html);
   written.push(file);
 }
 
-const today = new Date().toISOString().slice(0, 10);
+// lastmod is the date the page's content really changed (set in seoConfig.js),
+// not the build date. No changefreq / priority (Google ignores both).
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${Object.entries(ROUTE_SEO).map(([route, seo]) => `  <url>
+${Object.entries(ROUTE_SEO).filter(([, seo]) => seo.sitemap !== false).map(([route, seo]) => `  <url>
     <loc>${SITE.url}${route === '/' ? '/' : route}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${seo.changefreq}</changefreq>
-    <priority>${seo.priority}</priority>
+    <lastmod>${seo.lastmod}</lastmod>
   </url>`).join('\n')}
 </urlset>
 `;
