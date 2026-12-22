@@ -7,6 +7,7 @@ import Menu from './pages/Menu';
 import Cart from './pages/Cart';
 import AdminRoute from './components/AdminRoute';
 import ArcadeRoute from './components/ArcadeRoute';
+import Analytics from './components/Analytics';
 
 // Every customer downloading Home/Menu/Cart was paying for the entire admin
 // dashboard (7000+ lines), the full recharts library, and jsPDF/autoTable --
@@ -42,6 +43,7 @@ function App() {
     return () => (window.cancelIdleCallback || clearTimeout)(handle);
   }, []);
   return (
+    <>
     <Routes>
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
@@ -76,6 +78,9 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    {/* after Routes, so the page title is already set when the view is counted */}
+    <Analytics />
+    </>
   );
 }
 
