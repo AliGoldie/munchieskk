@@ -93,3 +93,8 @@ Done in our own stack (React + Vite), not Next.js:
 - **Home FAQ** (4 questions) with matching FAQPage data. Text lives in `src/config/faq.js`.
 - **Sitemap**: `/`, `/menu`, `/catering`, `/loyalty`, `/location`; no `/privacy`; no changefreq or priority; `lastmod` is the date set per page in `seoConfig.js` (edit it when a page's content changes).
 - **Not added on purpose:** a hard-coded star rating in the structured data (Google ignores or penalises self-written ratings and it would go stale; the real rating shows from Google Business Profile); a catering FAQ and catering title change while catering is Off; a "halal" claim until it is confirmed true.
+
+## IndexNow (Bing and others), added 22 Dec 2026
+- Key file: `public/<32-character key>.txt` (the key is public by design; it only proves we own the site).
+- After each deploy that changes pages: `node scripts/indexnow.mjs` (or `scripts/indexnow.ps1` on Windows). It reads the live sitemap and pings api.indexnow.org. HTTP 200/202 = accepted.
+- Not added on purpose: Google Analytics and Microsoft Clarity. They need script and connect rules in the CSP in `vercel.json` and a short privacy line first. Add only when Ali supplies the IDs.
