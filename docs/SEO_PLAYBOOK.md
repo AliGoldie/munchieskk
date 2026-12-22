@@ -97,5 +97,5 @@ Done in our own stack (React + Vite), not Next.js:
 ## IndexNow (Bing and others), added 22 Dec 2026
 - Key file: `public/<32-character key>.txt` (the key is public by design; it only proves we own the site).
 - After each deploy that changes pages: `node scripts/indexnow.mjs` (or `scripts/indexnow.ps1` on Windows). It reads the live sitemap and pings api.indexnow.org. HTTP 200/202 = accepted.
-- Google Analytics 4 (added 22 Dec 2026): `src/utils/analytics.js`. Live site only, not admin, page addresses cleaned. In GA, keep "Outbound clicks", "Form interactions" and "Page changes based on browser history events" OFF (links can carry names, phone numbers or claim codes, and the app sends its own page views).
+- Google Analytics 4 (added 22 Dec 2026): `src/utils/analytics.js` + `analyticsScrub.js`. Live site only, not admin. Every request from the Google tag is filtered before it leaves the browser (only our page views and time-on-page, cleaned addresses), so the GA settings cannot leak data. To record a new event later, allow it in `analyticsScrub.js`. Keep Enhanced measurement OFF anyway.
 - Not added: Microsoft Clarity (records screens; needs masking and CSP rules first).
