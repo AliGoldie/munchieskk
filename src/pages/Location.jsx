@@ -24,7 +24,7 @@ export default function Location() {
     <div className="privacy-page location-page">
       <h1>LOCATION, HOURS &amp; CONTACT</h1>
       <p>
-        MunchiesKK is a burger kitchen in Penampang, Kota Kinabalu, Sabah. Order on the
+        MunchiesKK is a Muslim-owned burger kitchen in Penampang, Kota Kinabalu, Sabah. Order on the
         {' '}<Link to="/menu">menu page</Link> for pickup, and pay at the counter by QR or cash when you collect.
       </p>
 

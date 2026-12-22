@@ -6,7 +6,7 @@
 export const HOME_FAQ = [
   {
     q: 'Where is MunchiesKK?',
-    a: 'MunchiesKK is a burger kitchen in Penampang, Kota Kinabalu, Sabah. Our Location page has the address, opening hours and a Google Maps link.',
+    a: 'MunchiesKK is a Muslim-owned burger kitchen in Penampang, Kota Kinabalu, Sabah. Our Location page has the address, opening hours and a Google Maps link.',
   },
   {
     q: 'How do I order?',
