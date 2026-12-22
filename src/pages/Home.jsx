@@ -453,7 +453,7 @@ export default function Home() {
       <section className="c-section c-about">
         <h2>HANDCRAFTED BURGERS IN PENAMPANG &amp; KOTA KINABALU</h2>
         <p>
-          MunchiesKK is a burger kitchen in Penampang, Kota Kinabalu, Sabah. We hand-press our patties, load our
+          MunchiesKK is a Muslim-owned burger kitchen in Penampang, Kota Kinabalu, Sabah. We hand-press our patties, load our
           fries and build sharing platters for the whole kawan. Try the Sumandak burger with sambal
           tuhau, a Sabahan favourite, or Monsta Fries piled with smoky beefacon, melted cheddar and
           our CZ sauce.
