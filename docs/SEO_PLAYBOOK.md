@@ -99,3 +99,7 @@ Done in our own stack (React + Vite), not Next.js:
 - After each deploy that changes pages: `node scripts/indexnow.mjs` (or `scripts/indexnow.ps1` on Windows). It reads the live sitemap and pings api.indexnow.org. HTTP 200/202 = accepted.
 - Google Analytics 4 (added 22 Dec 2026): `src/utils/analytics.js` + `analyticsScrub.js`. Live site only, not admin. Every request from the Google tag is filtered before it leaves the browser (only our page views and time-on-page, cleaned addresses), so the GA settings cannot leak data. To record a new event later, allow it in `analyticsScrub.js`. Keep Enhanced measurement OFF anyway.
 - Not added: Microsoft Clarity (records screens; needs masking and CSP rules first).
+
+## "Best burger Sabah" targeting, 22 Dec 2026
+- Home title, description, About text and one FAQ use the phrase as a question, not a claim. No "best" claim in structured data. "Smash burger" stays banned.
+- What moves "best burger" searches is Google Business Profile: real reviews, photos, hours.

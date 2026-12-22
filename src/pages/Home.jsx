@@ -266,7 +266,7 @@ export default function Home() {
           <div className="c-craving-rail">
             {cravingItems.map((item, i) => (
               <button key={item.id} className="c-craving-card" onClick={() => openItem(item)}>
-                <img src={cardSrc(item.image)} onError={onThumbError(item.image)} alt="" className="c-craving-img" loading="lazy" decoding="async" />
+                <img src={cardSrc(item.image)} onError={onThumbError(item.image)} alt={`${item.name} from MunchiesKK`} className="c-craving-img" loading="lazy" decoding="async" />
                 <div className="c-craving-scrim" />
                 {i === 0 && <span className="c-craving-badge"><Star size={12} fill="currentColor" /> BEST SELLER</span>}
                 {/^kawan monsta$/i.test(item.name) && <span className="c-craving-badge"><Users size={12} /> FEEDS 2–3</span>}
@@ -453,6 +453,7 @@ export default function Home() {
       <section className="c-section c-about">
         <h2>HANDCRAFTED BURGERS IN PENAMPANG &amp; KOTA KINABALU</h2>
         <p>
+          Looking for the best burger in Sabah or Kota Kinabalu? Come and judge ours.
           MunchiesKK is a Muslim-owned burger kitchen in Penampang, Kota Kinabalu, Sabah. We hand-press our patties, load our
           fries and build sharing platters for the whole kawan. Try the Sumandak burger with sambal
           tuhau, a Sabahan favourite, or Monsta Fries piled with smoky beefacon, melted cheddar and
