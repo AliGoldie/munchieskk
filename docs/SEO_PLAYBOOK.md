@@ -97,4 +97,5 @@ Done in our own stack (React + Vite), not Next.js:
 ## IndexNow (Bing and others), added 22 Dec 2026
 - Key file: `public/<32-character key>.txt` (the key is public by design; it only proves we own the site).
 - After each deploy that changes pages: `node scripts/indexnow.mjs` (or `scripts/indexnow.ps1` on Windows). It reads the live sitemap and pings api.indexnow.org. HTTP 200/202 = accepted.
-- Not added on purpose: Google Analytics and Microsoft Clarity. They need script and connect rules in the CSP in `vercel.json` and a short privacy line first. Add only when Ali supplies the IDs.
+- Google Analytics 4 (added 22 Dec 2026): `src/utils/analytics.js`. Live site only, not admin, page addresses cleaned. In GA, keep "Outbound clicks", "Form interactions" and "Page changes based on browser history events" OFF (links can carry names, phone numbers or claim codes, and the app sends its own page views).
+- Not added: Microsoft Clarity (records screens; needs masking and CSP rules first).

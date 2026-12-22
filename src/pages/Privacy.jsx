@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import './Privacy.css';
 
 // Plain-language privacy policy. Keep it in step with what the app really does
-// (see docs/PAYMENTS_PLAN.md for the payment provider). Last reviewed 19 Nov 2026.
-const UPDATED = '19 November 2026';
+// (see docs/PAYMENTS_PLAN.md for the payment provider). Last reviewed 22 Dec 2026.
+const UPDATED = '22 December 2026';
 
 export default function Privacy() {
   return (
@@ -23,6 +23,7 @@ export default function Privacy() {
         <li><strong>Your orders:</strong> what you ordered, the total, pickup time, any notes you write, and which rewards you used.</li>
         <li><strong>Monsta Coins and the arcade:</strong> your coin balance and history, game scores, leaderboard nickname and contest results.</li>
         <li><strong>Things you send us:</strong> catering requests, messages, and any screenshot you upload to claim a share bonus.</li>
+        <li><strong>Visits:</strong> which pages are viewed, roughly where visitors are and what kind of device they use, counted with Google Analytics cookies.</li>
         <li><strong>Payments:</strong> when online payment is available, it is handled by our payment provider. We receive confirmation that an order was paid and the amount. We never see or store your card or bank login details.</li>
         <li><strong>On your device:</strong> your login session, the items in your bag and small settings (for example, that you closed the install prompt) are kept in your browser storage so the app works. We do not use advertising cookies.</li>
       </ul>
@@ -44,6 +45,7 @@ export default function Privacy() {
         <li><strong>Our payment provider</strong> processes online payments once they are switched on.</li>
         <li><strong>OpenStreetMap</strong> receives the address text you type when you search for a place on a map.</li>
         <li><strong>Have I Been Pwned</strong> checks, without learning your password, whether a password has appeared in a known data breach.</li>
+        <li><strong>Google Analytics</strong> counts visits to our pages so we can improve them. We do not send it your name, email, phone number or order details.</li>
         <li><strong>Google Fonts</strong> supplies the lettering on our pages.</li>
       </ul>
       <p>
