@@ -33,13 +33,13 @@ test('Home has an FAQ that matches its structured data, and a footer link to Loc
   await mockSupabase(page, { '/rest/v1/menu_items': MENU, '/rest/v1/store_settings': [STORE] });
   await page.goto('/', { waitUntil: 'networkidle' });
   const items = page.locator('.c-faq-item');
-  await expect(items).toHaveCount(4);
+  await expect(items).toHaveCount(5);
   await items.first().locator('summary').click();
   await expect(items.first()).toContainText('Penampang');
   const ld = JSON.parse(await page.locator('script#ld-faq').textContent());
   expect(ld['@type']).toBe('FAQPage');
-  expect(ld.mainEntity).toHaveLength(4);
-  for (let i = 0; i < 4; i++) {
+  expect(ld.mainEntity).toHaveLength(5);
+  for (let i = 0; i < 5; i++) {
     await expect(items.nth(i).locator('summary')).toHaveText(ld.mainEntity[i].name);
     await expect(items.nth(i).locator('p')).toHaveText(ld.mainEntity[i].acceptedAnswer.text);
   }
