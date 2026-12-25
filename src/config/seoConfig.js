@@ -39,7 +39,7 @@ const cheapestPack = Math.min(...SLIDER_TRAYS.map(t => t.price)) / 100;
 // page out of sitemap.xml while it keeps its own title and description.
 export const ROUTE_SEO = {
   '/': {
-    title: 'Best Burger in Sabah? MunchiesKK, Kota Kinabalu',
+    title: 'Best Burger in KK & Penampang? Try MunchiesKK',
     description: "Looking for the best burger in Sabah? Try MunchiesKK in Penampang, Kota Kinabalu: handcrafted burgers, loaded fries and SUMANDAK with sambal tuhau.",
     lastmod: '2026-12-22',
   },
