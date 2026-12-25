@@ -39,9 +39,9 @@ const cheapestPack = Math.min(...SLIDER_TRAYS.map(t => t.price)) / 100;
 // page out of sitemap.xml while it keeps its own title and description.
 export const ROUTE_SEO = {
   '/': {
-    title: 'MunchiesKK | Handcrafted Burgers & Sliders in Penampang & Kota Kinabalu',
-    description: "MunchiesKK: burgers, loaded fries and platters with local Sabahan flavours and homemade sauces. Try SUMANDAK, our Sabahan-style burger with sambal tuhau.",
-    lastmod: '2026-12-18',
+    title: 'Best Burger in KK & Penampang? Try MunchiesKK',
+    description: "Looking for the best burger in Sabah? Try MunchiesKK in Penampang, Kota Kinabalu: handcrafted burgers, loaded fries and SUMANDAK with sambal tuhau.",
+    lastmod: '2026-12-22',
   },
   '/menu': {
     title: 'Menu & Prices | Burgers, Sliders & Loaded Fries in KK | MunchiesKK',

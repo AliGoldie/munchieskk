@@ -79,3 +79,4 @@ Ask questions by opening a GitHub issue titled `Content question: ...`. Answers 
 - Wording is "sliders/packs", never "tray". Never say "smash burger". Catering is off.
 - **22 Dec 2026** **The website now says "Muslim-owned"** (home page and Location page; live after the next deploy). You may use "Muslim-owned". Do NOT write "halal" or use a halal logo anywhere: MunchiesKK is not certified yet.
 - **22 Dec 2026** **Google Analytics is added** (live after the next deploy) and the privacy page says so. Content team: tag links you post with `?utm_source=instagram` (or facebook, tiktok, whatsapp) so we can see which posts bring visitors.
+- **22 Dec 2026** **Home page title and description now ask "Best burger in Sabah?"** (live after the next deploy). Ask it as a question or invite people to judge; do NOT claim MunchiesKK is "the best", "No. 1" or award-winning.
