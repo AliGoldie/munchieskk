@@ -38,7 +38,7 @@ One page so anyone (Ali, a developer, an AI agent) can find things fast. Updated
 |---|---|
 | `supabase/migrations/` | Every database change, applied in filename order. **Never edit or rename one**; add a new file with a later date. Ali runs them by hand in the Supabase SQL editor. |
 | `supabase/tests/` | One test file per rule (`*.test.sql`). Run with `npm run test:db`. |
-| `supabase/functions/` | Loyverse till integration (price sync, webhook, login). |
+| `supabase/functions/` | Loyverse till integration (price sync, webhook, login). Webhook refunds and cancelled receipts mark the original order refunded (migration 20261229000000); they are never sales. Test: `npm run test:webhook`. |
 
 Where key business data lives:
 - **Menu and add-ons:** `menu_items`, `addons` (public, the menu has to be readable).
