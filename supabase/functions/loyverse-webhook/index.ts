@@ -1,6 +1,6 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { classifyReceipt } from './receipts.ts';
+import { classifyReceipt, isRetryable } from './receipts.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -89,9 +89,21 @@ serve(async (req: Request) => {
     );
 
     let processedCount = 0;
-    let refundFailed = false; // answer 500 so Loyverse sends the batch again
+    // Set when something failed that a resend could fix: answer 500 so Loyverse
+    // sends the batch again. Everything here is safe to run twice.
+    let retry = false;
+
+    const failed = (what: string, receiptId: string, error: { code?: string; message?: string } | null) => {
+      const again = isRetryable(error);
+      console.error(
+        '[LOYVERSE WEBHOOK] ' + what + ' failed for receipt ' + receiptId +
+        (again ? ' (will retry)' : ' (NOT RECORDED, a retry cannot fix it)') + ':', error?.code, error?.message
+      );
+      if (again) retry = true;
+    };
 
     for (const receipt of receipts) {
+      if (!receipt || typeof receipt !== 'object') continue;
       const receiptNumber = receipt.receipt_number || receipt.receipt_id || receipt.id;
       if (!receiptNumber) {
         console.warn('[LOYVERSE WEBHOOK] Receipt with no ID — skipping.');
@@ -116,8 +128,7 @@ serve(async (req: Request) => {
           p_cancelled:      action.cancelled,
         });
         if (refundErr) {
-          console.error('[LOYVERSE WEBHOOK] Refund failed for receipt ' + externalId + ':', refundErr.message);
-          refundFailed = true;
+          failed('Refund', externalId, refundErr);
           continue;
         }
         console.log('[LOYVERSE WEBHOOK] Refund ' + externalId + ' for sale ' + action.saleNumber + ': ' + result);
@@ -158,15 +169,14 @@ serve(async (req: Request) => {
         );
 
       if (upsertErr) {
-        console.error('[LOYVERSE WEBHOOK] Upsert failed for receipt ' + externalId + ':', upsertErr.message);
+        failed('Saving the sale', externalId, upsertErr);
         continue;
       }
 
       // Apply any refund that arrived before this sale did.
       const { error: applyErr } = await supabase.rpc('apply_loyverse_refunds', { p_sale_number: externalId });
       if (applyErr) {
-        console.error('[LOYVERSE WEBHOOK] Could not check refunds for ' + externalId + ':', applyErr.message);
-        refundFailed = true;
+        failed('Checking refunds', externalId, applyErr);
       }
 
       const { data: existingOrder, error: fetchErr } = await supabase
@@ -176,19 +186,12 @@ serve(async (req: Request) => {
         .single();
 
       if (fetchErr || !existingOrder) {
-        console.error('[LOYVERSE WEBHOOK] Could not fetch order for ' + externalId + ':', fetchErr?.message);
+        failed('Reading the order', externalId, fetchErr);
         continue;
       }
 
       if (existingOrder.stock_decremented === true) {
         console.log('[LOYVERSE WEBHOOK] Receipt ' + externalId + ' already stock-decremented — skipping retry.');
-        processedCount++;
-        continue;
-      }
-
-      if (rawLineItems.length === 0) {
-        console.log('[LOYVERSE WEBHOOK] Receipt ' + externalId + ' has no line_items — marking decremented.');
-        await supabase.from('orders').update({ stock_decremented: true }).eq('id', existingOrder.id);
         processedCount++;
         continue;
       }
@@ -201,7 +204,7 @@ serve(async (req: Request) => {
         .in('loyverse_item_id', loyverseIds.length > 0 ? loyverseIds : ['__none__']);
 
       if (menuErr) {
-        console.error('[LOYVERSE WEBHOOK] menu_items lookup failed for ' + externalId + ':', menuErr.message);
+        failed('Menu lookup', externalId, menuErr);
         continue;
       }
 
@@ -236,46 +239,35 @@ serve(async (req: Request) => {
         deductions.push({ item_id: menuRow.id, quantity: qty });
       }
 
-      let allDecremented = deductions.length > 0;
+      // All lines at once, and only once per order.
+      const { data: stock, error: stockErr } = await supabase.rpc('apply_loyverse_stock', {
+        p_order_id: existingOrder.id,
+        p_lines:    deductions,
+      });
 
-      for (const { item_id, quantity } of deductions) {
-        const { error: deductErr } = await supabase.rpc('deduct_stock_for_loyverse', {
-          p_item_id: item_id,
-          p_qty:     quantity,
-        });
-
-        if (deductErr) {
-          console.error(
-            '[LOYVERSE WEBHOOK] Deduction failed — item ' + item_id + ', ' +
-            'receipt ' + externalId + ', qty ' + quantity + ':', deductErr.message
-          );
-          allDecremented = false;
-        }
+      if (stockErr) {
+        failed('Stock deduction', externalId, stockErr);
+        continue;
+      }
+      if (stock?.short?.length) {
+        console.warn('[LOYVERSE WEBHOOK] Receipt ' + externalId + ' sold more than site stock:', JSON.stringify(stock.short));
       }
 
-      const updatePayload: Record<string, any> = {
-        unmapped_loyverse_items: unmappedItems.length > 0 ? unmappedItems : null,
-      };
-
-      if (allDecremented || deductions.length === 0) {
-        updatePayload.stock_decremented = true;
-      }
-
-      const { error: flagErr } = await supabase
+      const { error: noteErr } = await supabase
         .from('orders')
-        .update(updatePayload)
+        .update({ unmapped_loyverse_items: unmappedItems.length > 0 ? unmappedItems : null })
         .eq('id', existingOrder.id);
 
-      if (flagErr) {
-        console.error('[LOYVERSE WEBHOOK] Failed to update order ' + existingOrder.id + ':', flagErr.message);
+      if (noteErr) {
+        console.error('[LOYVERSE WEBHOOK] Could not note unmapped items on ' + existingOrder.id + ':', noteErr.message);
       }
 
       processedCount++;
     }
 
     return new Response(
-      JSON.stringify({ success: !refundFailed, processed: processedCount }),
-      { status: refundFailed ? 500 : 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ success: !retry, processed: processedCount }),
+      { status: retry ? 500 : 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (err: any) {

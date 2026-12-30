@@ -1,7 +1,7 @@
 // Run via `npm run test:webhook`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyReceipt } from '../functions/loyverse-webhook/receipts.ts';
+import { classifyReceipt, isRetryable } from '../functions/loyverse-webhook/receipts.ts';
 
 const base = { receipt_number: '2-1008', total_money: 17.52, receipt_date: '2026-12-29T03:00:00Z', cancelled_at: null, refund_for: null };
 const run = (extra) => classifyReceipt({ ...base, ...extra }, '2-1008');
@@ -30,4 +30,13 @@ test('anything unclear is skipped, never counted as a sale', () => {
   assert.equal(run({ receipt_type: 'REFUND' }).kind, 'skip');
   assert.equal(run({ receipt_type: 'REFUND', refund_for: '2-1005', total_money: undefined }).kind, 'skip');
   assert.equal(run({ receipt_type: 'SOMETHING' }).kind, 'skip');
+});
+
+test('retry only what a retry can fix', () => {
+  assert.equal(isRetryable({ code: '23502' }), false); // missing value
+  assert.equal(isRetryable({ code: '22007' }), false); // bad date
+  assert.equal(isRetryable({ code: '57014' }), true);  // timeout
+  assert.equal(isRetryable({ code: 'PGRST202' }), true); // function not there yet
+  assert.equal(isRetryable({}), true);                 // network error
+  assert.equal(isRetryable(null), true);
 });

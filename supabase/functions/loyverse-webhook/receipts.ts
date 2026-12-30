@@ -33,3 +33,10 @@ export function classifyReceipt(receipt: any, receiptNumber: string): ReceiptAct
 
   return { kind: 'sale' };
 }
+
+// Should Loyverse send it again? Not for bad data (Postgres classes 22 and 23):
+// it would fail every time, and after 48 hours of failures Loyverse switches the
+// webhook off. Anything else (database down, function missing) is worth a retry.
+export function isRetryable(error: { code?: string } | null): boolean {
+  return !/^2[23]/.test(error?.code || '');
+}
