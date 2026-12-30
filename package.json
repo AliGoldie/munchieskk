@@ -9,9 +9,10 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:e2e": "playwright test",
+    "test:webhook": "node --test supabase/tests/loyverse_receipts.test.mjs",
     "check:sql": "bash scripts/check-sql-safety.sh",
     "test:db": "bash supabase/tests/run-db-tests.sh",
-    "test": "npm run test:db && npm run test:e2e"
+    "test": "npm run test:webhook && npm run test:db && npm run test:e2e"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",

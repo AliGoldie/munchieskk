@@ -1,5 +1,6 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { classifyReceipt } from './receipts.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -12,7 +13,7 @@ async function verifyLoyverseSignature(rawBody: string, signatureHeader: string 
     return false;
   }
   if (!signatureHeader) {
-    console.error('[LOYVERSE WEBHOOK] Missing X-Loyverse-Signature header — rejecting.');
+    console.error('[LOYVERSE WEBHOOK] Missing X-Loyverse-Signature header â€” rejecting.');
     return false;
   }
   try {
@@ -31,7 +32,7 @@ async function verifyLoyverseSignature(rawBody: string, signatureHeader: string 
     const b64Sha1    = btoa(String.fromCharCode(...new Uint8Array(sigSha1)));
     if (cleanHdr === hexSha1 || cleanHdr === b64Sha1) return true;
 
-    console.error('[LOYVERSE WEBHOOK] Signature mismatch — rejecting.');
+    console.error('[LOYVERSE WEBHOOK] Signature mismatch â€” rejecting.');
     return false;
   } catch (err) {
     console.error('[LOYVERSE WEBHOOK] Signature error:', err);
@@ -88,15 +89,41 @@ serve(async (req: Request) => {
     );
 
     let processedCount = 0;
+    let refundFailed = false; // answer 500 so Loyverse sends the batch again
 
     for (const receipt of receipts) {
       const receiptNumber = receipt.receipt_number || receipt.receipt_id || receipt.id;
       if (!receiptNumber) {
-        console.warn('[LOYVERSE WEBHOOK] Receipt with no ID — skipping.');
+        console.warn('[LOYVERSE WEBHOOK] Receipt with no ID â€” skipping.');
         continue;
       }
 
       const externalId   = String(receiptNumber);
+
+      // Refunds and cancelled receipts are never recorded as sales and never
+      // touch stock: they mark the original order refunded.
+      const action = classifyReceipt(receipt, externalId);
+      if (action.kind === 'skip') {
+        console.warn('[LOYVERSE WEBHOOK] Receipt ' + externalId + ' skipped: ' + action.reason);
+        continue;
+      }
+      if (action.kind === 'refund') {
+        const { data: result, error: refundErr } = await supabase.rpc('record_loyverse_refund', {
+          p_receipt_number: action.receiptNumber,
+          p_sale_number:    action.saleNumber,
+          p_amount_cents:   action.amountCents,
+          p_refunded_at:    action.at,
+          p_cancelled:      action.cancelled,
+        });
+        if (refundErr) {
+          console.error('[LOYVERSE WEBHOOK] Refund failed for receipt ' + externalId + ':', refundErr.message);
+          refundFailed = true;
+          continue;
+        }
+        console.log('[LOYVERSE WEBHOOK] Refund ' + externalId + ' for sale ' + action.saleNumber + ': ' + result);
+        processedCount++;
+        continue;
+      }
       const totalCents   = Math.round(Number(receipt.total_money ?? receipt.total ?? 0) * 100);
       const createdAt    = receipt.created_at || receipt.receipt_date || new Date().toISOString();
       const customerName = receipt.customer_name || receipt.customer_id || 'Walk-in Guest';
@@ -125,12 +152,21 @@ serve(async (req: Request) => {
             customer_phone: 'No Phone',
             created_at:     createdAt,
           },
-          { onConflict: 'external_id', ignoreDuplicates: false }
+          // A repeated delivery must not overwrite the order: it could turn a
+          // refunded or voided order back into a sale.
+          { onConflict: 'external_id', ignoreDuplicates: true }
         );
 
       if (upsertErr) {
         console.error('[LOYVERSE WEBHOOK] Upsert failed for receipt ' + externalId + ':', upsertErr.message);
         continue;
+      }
+
+      // Apply any refund that arrived before this sale did.
+      const { error: applyErr } = await supabase.rpc('apply_loyverse_refunds', { p_sale_number: externalId });
+      if (applyErr) {
+        console.error('[LOYVERSE WEBHOOK] Could not check refunds for ' + externalId + ':', applyErr.message);
+        refundFailed = true;
       }
 
       const { data: existingOrder, error: fetchErr } = await supabase
@@ -145,13 +181,13 @@ serve(async (req: Request) => {
       }
 
       if (existingOrder.stock_decremented === true) {
-        console.log('[LOYVERSE WEBHOOK] Receipt ' + externalId + ' already stock-decremented — skipping retry.');
+        console.log('[LOYVERSE WEBHOOK] Receipt ' + externalId + ' already stock-decremented â€” skipping retry.');
         processedCount++;
         continue;
       }
 
       if (rawLineItems.length === 0) {
-        console.log('[LOYVERSE WEBHOOK] Receipt ' + externalId + ' has no line_items — marking decremented.');
+        console.log('[LOYVERSE WEBHOOK] Receipt ' + externalId + ' has no line_items â€” marking decremented.');
         await supabase.from('orders').update({ stock_decremented: true }).eq('id', existingOrder.id);
         processedCount++;
         continue;
@@ -181,7 +217,7 @@ serve(async (req: Request) => {
         const liName = li.item_name || li.name || 'Unknown';
 
         if (!loyId) {
-          console.warn('[LOYVERSE WEBHOOK] Line item in receipt ' + externalId + ' has no item_id — skipping line.');
+          console.warn('[LOYVERSE WEBHOOK] Line item in receipt ' + externalId + ' has no item_id â€” skipping line.');
           unmappedItems.push({ loyverse_item_id: '(none)', name: liName, quantity: qty });
           continue;
         }
@@ -190,7 +226,7 @@ serve(async (req: Request) => {
         if (!menuRow) {
           console.warn(
             '[LOYVERSE WEBHOOK] [UNMAPPED ITEM] Receipt ' + externalId + ': ' +
-            'Loyverse item_id="' + loyId + '" name="' + liName + '" qty=' + qty + ' — ' +
+            'Loyverse item_id="' + loyId + '" name="' + liName + '" qty=' + qty + ' â€” ' +
             'no matching menu_items.loyverse_item_id. Stock NOT decremented for this line.'
           );
           unmappedItems.push({ loyverse_item_id: loyId, name: liName, quantity: qty });
@@ -210,7 +246,7 @@ serve(async (req: Request) => {
 
         if (deductErr) {
           console.error(
-            '[LOYVERSE WEBHOOK] Deduction failed — item ' + item_id + ', ' +
+            '[LOYVERSE WEBHOOK] Deduction failed â€” item ' + item_id + ', ' +
             'receipt ' + externalId + ', qty ' + quantity + ':', deductErr.message
           );
           allDecremented = false;
@@ -238,8 +274,8 @@ serve(async (req: Request) => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, processed: processedCount }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ success: !refundFailed, processed: processedCount }),
+      { status: refundFailed ? 500 : 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (err: any) {
