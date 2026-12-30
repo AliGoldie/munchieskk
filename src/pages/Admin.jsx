@@ -1418,7 +1418,7 @@ export default function Admin() {
   const getMaxMakeable = (parentType, parentId) => {
     const rows = allRecipeItems.filter(r => r.parent_type === parentType && r.parent_id === parentId);
     if (rows.length === 0) return null;
-    return Math.floor(Math.min(...rows.map(r => (r.ingredient?.stock_quantity ?? 0) / r.quantity_per_unit)));
+    return Math.max(0, Math.floor(Math.min(...rows.map(r => (r.ingredient?.stock_quantity ?? 0) / r.quantity_per_unit))));
   };
 
   const openIngredientHistory = async (id) => {
@@ -6224,7 +6224,7 @@ export default function Admin() {
         )}
 
         {/* Ingredients CRM Tab -- phase 1 of ingredient-level inventory:
-            ingredients + recipes only, no auto-deduction on sale yet. */}
+            ingredients + recipes. Orders take stock by themselves (database triggers). */}
         {activeTab === 'ingredients' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <div className="admin-card">
@@ -6232,7 +6232,8 @@ export default function Admin() {
               <p className="text-muted" style={{ marginBottom: '1rem', fontSize: '0.85rem' }}>
                 Raw materials that go into your menu items and add-ons. Set a cost per unit here, then attach ingredients to a
                 recipe from that item's Edit modal in Menu CRM or Add-ons CRM -- items with no recipe defined keep working exactly
-                as before.
+                as before. Ingredient stock goes down by itself when an order comes in, and comes back if you cancel it (not if
+                you mark it as waste, or refund it after collection). A minus number means more was sold than you counted in.
               </p>
 
               <div className="new-item-form" style={{ gridTemplateColumns: '1fr 1fr 1fr auto', alignItems: 'end' }}>
@@ -7387,7 +7388,7 @@ export default function Admin() {
                   <p style={{ color: '#94a3b8', fontSize: '0.85rem', textAlign: 'center', padding: '1rem 0' }}>No stock changes recorded yet for this ingredient.</p>
                 ) : (
                   ingredientHistoryData.map(h => {
-                    const delta = (h.new_quantity ?? 0) - (h.old_quantity ?? 0);
+                    const delta = Math.round(((h.new_quantity ?? 0) - (h.old_quantity ?? 0)) * 1000) / 1000;
                     return (
                       <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: '8px', background: '#1a1a1a', fontSize: '0.8rem' }}>
                         <span style={{ color: '#e2e8f0' }}>{h.old_quantity ?? '—'} → {h.new_quantity}</span>

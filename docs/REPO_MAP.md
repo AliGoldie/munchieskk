@@ -43,11 +43,11 @@ One page so anyone (Ali, a developer, an AI agent) can find things fast. Updated
 Where key business data lives:
 - **Menu and add-ons:** `menu_items`, `addons` (public, the menu has to be readable).
 - **Cost prices:** `item_costs`, **admin-only**. Never put a cost back on a public table.
-- **Recipes and ingredients:** `ingredients`, `recipe_items`, admin-only.
+- **Recipes and ingredients:** `ingredients`, `recipe_items`, admin-only. Ingredient stock follows orders through triggers on `orders` (`20261228000000_ingredient_auto_stock.sql`): `order_ingredient_usage` records what each order took, `meat_stock_map` says which ingredient a chosen meat uses. Recipe contents stay in the database only, never in the repo.
 - **Orders and points:** `orders` (points per order), `profiles` (balance), `engagement_points_log` (share, referral, game bonuses); rules in SECURITY DEFINER functions.
 - **Rewards:** `loyalty_prizes` (Prize Vault items and rank perks).
 - **Data guards:** the database refuses negative stock, prices, order totals and coin balances (`20261106000000_data_guards.sql`).
-- **Meat swaps:** `meat_ladder` (beef 0, chicken +RM1, lamb +RM2) and `swap_slots` (each burger's slots; public). Priced on the server by `price_meat_choices()` inside `place_order()`; rules and screens are in `src/utils/meatSwaps.js` and `src/components/MeatChoices.jsx`. Recipes and per-meat stock are a later step and stay admin-only (never in the repo).
+- **Meat swaps:** `meat_ladder` (beef 0, chicken +RM1, lamb +RM2) and `swap_slots` (each burger's slots; public). Priced on the server by `price_meat_choices()` inside `place_order()`; rules and screens are in `src/utils/meatSwaps.js` and `src/components/MeatChoices.jsx`. Recipes and per-meat stock are admin-only (never in the repo).
 
 ## Docs (`docs/`)
 

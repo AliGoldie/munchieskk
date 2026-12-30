@@ -42,6 +42,7 @@ No ingredients, seasoning, meat blend, fillers or weights in app text, menu desc
 ## Known facts
 - Preview deploys on Vercel probably talk to the LIVE database. Do not test destructive actions on a preview.
 - The shop may be closed with stock at 0; do not "fix" that in code.
+- Ingredient stock (Admin > Ingredients) follows orders through database triggers; do not also deduct it in `place_order` or the app. Recipes and which ingredient each meat uses live only in the database, never in the repo.
 - Security: never expose the Supabase service-role key; the browser only uses the anon key from env vars.
 
 ## When you finish a change

@@ -1813,7 +1813,7 @@ const clearManualOverride = async (id) => {
   };
 
   const updateIngredientStock = async (id, qty) => {
-    const newQty = Math.max(0, Math.floor(Number(qty) || 0));
+    const newQty = Math.max(0, Math.round((Number(qty) || 0) * 1000) / 1000);
     setIngredients(prev => prev.map(i => i.id === id ? { ...i, stock_quantity: newQty } : i));
     const { error } = await supabase.from('ingredients').update({ stock_quantity: newQty }).eq('id', id);
     if (error) console.error('Failed to update ingredient stock:', error);
