@@ -12,7 +12,7 @@ export function rewardBlockReason(p, { points, menu, addons, itemAddons, cart, o
     if (!s.birthday_month_now) return 'Birthday month only';
   } else if ((points || 0) < p.points_cost) return `${n(p.points_cost - (points || 0))} more coins`;
   const min = Math.max(p.min_order_cents ?? 0, 1);
-  if (orderTotal < min) return `Spend RM ${(min / 100).toFixed(2)}+`;
+  if (orderTotal < min) return `Add RM${((min - orderTotal) / 100).toFixed(2)} more to unlock`;
   if (p.menu_item_id) {
     const m = (menu || []).find(x => String(x.id) === String(p.menu_item_id));
     if (!m || m.inStock === false || (m.stock_quantity ?? 1) < 1) return 'Out of stock';
